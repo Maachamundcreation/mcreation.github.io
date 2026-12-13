@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Maachamundcreation — Owner Admin Panel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EFEA;
+      --ink: #1B1918;
+      --muted: #6B6560;
+      --border: #E5DFD7;
+      --accent: #6E1E32;
+      --accent-dark: #4F1322;
+      --gold: #B08D57;
+      --success: #1E6F50;
+      --danger: #B42318;
+      --shadow-sm: 0 2px 10px rgba(27, 25, 24, 0.05);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding-bottom: 44px;
+    }
+
+    h1, h2, h3, .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    button, a { font-family: inherit; cursor: pointer; border: none; background: none; text-decoration: none; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(250, 248, 245, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .topbar-left { min-width: 0; flex: 1; }
+
+    .brand-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @media (min-width: 480px) { .brand-title { font-size: 20px; letter-spacing: 0.09em; } }
+
+    .topbar-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+    .container { max-width: 920px; margin: 0 auto; padding: 16px 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); }
+
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+    .form-group { margin-bottom: 13px; }
+    .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-sm {
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--ink);
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-sm.danger { color: var(--danger); border-color: #FECDCA; background: #FEF3F2; }
+
+    .prod-row {
+      display: flex;
+      gap: 11px;
+      align-items: center;
+      padding: 11px;
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      background: var(--surface);
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .prod-thumb {
+      width: 64px;
+      height: 82px;
+      object-fit: contain;
+      background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #F3EEE6 100%);
+      border-radius: 9px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .stock-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #E9F7F0; color: var(--success); }
+    .stock-badge.low { background: #FEF3C7; color: #92400E; }
+    .stock-badge.out { background: #FEE4E2; color: var(--danger); }
+
+    .status-box {
+      border-radius: 14px;
+      padding: 13px 14px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      border: 1px solid #C7D7FE;
+      background: #EEF4FF;
+      color: #1E3A8A;
+    }
+    .status-box.connected { border-color: #ABEFC6; background: #ECFDF3; color: #065F46; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: var(--ink);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 200;
+      transition: transform 0.25s ease;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    pre.code-snippet {
+      background: #1B1918;
+      color: #F8F6F2;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 11px;
+      overflow-x: auto;
+      line-height: 1.45;
+      margin: 8px 0 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="eyebrow">Owner Control Panel</div>
+        <div class="brand-title">Maachamundcreation</div>
+      </div>
+      <div class="topbar-actions">
+        <a href="./" target="_blank" class="btn-sm">Live Site ↗</a>
+        <button class="btn-sm danger" id="lockBtn" onclick="lockPanel()" style="display:none;">Lock</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" id="adminRoot"></main>
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const DEFAULT_SETTINGS = {
+      brandName: "MAACHAMUNDCREATION",
+      topBanner: "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
+      rackEyebrow: "Curated Ethnic Wardrobe",
+      rackHeading: "Ladies Kurtis & Tops Rack",
+      marqueeText: "LADIES KURTIS & TOPS • BUY ANY 2 & GET FREE DELIVERY • PREPAID UPI ONLY • MAACHAMUNDCREATION",
+      whatsappNumber: "919999999999",
+      upiId: "maachamundcreation@upi",
+      supportEmail: "maachamundcreation@gmail.com",
+      singleItemShipping: 60,
+      freeShippingMinItems: 2,
+      deliveryDays: "4–7 Business Days",
+      aboutText: "Maachamundcreation is dedicated to bringing comfortable, graceful, and thoughtfully detailed Indian ethnic wear directly to your wardrobe. From breathable Mul Chanderi festive sets to everyday Bamboo Cotton and pure cotton kurtis, every piece is handpicked for fabric softness, clean embroidery, and flattering fits across sizes S to XXL."
+    };
+
+    const INITIAL_PRODUCTS = [
+      {
+        id: "charvi-wine-set",
+        name: "Charvi 3-Piece Mul Chanderi Kurti Set",
+        category: "kurtis",
+        price: 899,
+        mrp: 1399,
+        stock: 15,
+        image: "silk_wine.jpg",
+        fabric: "Premium Mul Chanderi",
+        setIncludes: "Embroidered Kurti + Palazzo Pant + Sheer Buti Dupatta",
+        sizes: ["S (36)", "M (38)", "L (40)", "XL (42)", "XXL (44)"],
+        colors: ["Wine (Shown)", "Red", "Yellow", "Maroon", "Blue", "Olive"],
+        description: "Rich wine Mul Chanderi straight kurti adorned with a U-shaped zari & thread neckline placket, embroidered cuffs, and vertical floral vine work along the hem. Paired with matching wide-leg palazzo pants and a gold-buti sheer dupatta."
+      },
+      {
+        id: "panihari-teal-set",
+        name: "Panihari 2-Piece Cotton Kurti & Palazzo Set",
+        category: "kurtis",
+        price: 749,
+        mrp: 1199,
+        stock: 12,
+        image: "co-ord_navy.jpg",
+        fabric: "Pure Breathable Cotton",
+        setIncludes: "Embroidered Straight Kurti + Matching Wide Palazzo",
+        sizes: ["S (36)", "M (38)", "L (40)", "XL (42)", "XXL (44)"],
+        colors: ["Deep Teal Blue"],
+        description: "Comfortable all-day deep teal cotton kurti featuring an intricate Rajasthani Panihari chest motif and delicate coral-pink scattered micro-butis. Paired with matching straight wide-leg palazzo pants."
+      },
+      {
+        id: "purvi-purple-set",
+        name: "Purvi Purple 3-Piece Bamboo Cotton Set",
+        category: "kurtis",
+        price: 949,
+        mrp: 1499,
+        stock: 10,
+        image: "bamboo_cotton_purple.jpg",
+        fabric: "Soft Bamboo Cotton (With Pocket)",
+        setIncludes: "Yoke Embroidered Kurti (With Pocket) + Straight Pant + Printed Dupatta",
+        sizes: ["M (38)", "L (40)", "XL (42)", "XXL (44)"],
+        colors: ["Plum Purple"],
+        description: "Elegant plum purple Bamboo Cotton 3-piece suit featuring a framed ivory-and-gold floral yoke embroidery, functional side pocket, matching narrow straight pants, and an ethnic block-printed dupatta."
+      },
+      {
+        id: "purvi-rust-set",
+        name: "Purvi Rust 3-Piece Bamboo Cotton Set",
+        category: "kurtis",
+        price: 949,
+        mrp: 1499,
+        stock: 10,
+        image: "bamboo_cotton_rust.jpg",
+        fabric: "Soft Bamboo Cotton",
+        setIncludes: "Lotus Yoke Kurti + Straight Pant + Ikat Printed Dupatta",
+        sizes: ["M (38)", "L (40)", "XL (42)", "XXL (44)"],
+        colors: ["Warm Rust Terracotta"],
+        description: "Warm terracotta rust Bamboo Cotton 3-piece kurti set detailed with an ornate ivory-gold lotus motif on the scoop-neck yoke, tailored straight pants, and a bold geometric ikat-inspired printed dupatta."
+      }
+    ];
+
+
+
+    const GH_OWNER = "Maachamundcreation";
+    const GH_REPO = "Maachamundcreation.github.io";
+    const GH_BRANCH = "main";
+    const DATA_FILE = "store-data.json";
+
+    let state = {
+      unlocked: sessionStorage.getItem("mcc_separate_admin_ok") === "1",
+      tab: "products",
+      editingId: null,
+      products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+      settings: { ...DEFAULT_SETTINGS },
+      token: localStorage.getItem("mcc_gh_token") || "",
+      pendingImagePreview: "",
+      savingLive: false,
+      loading: false,
+      loaded: false,
+      pinHash: ""
+    };
+
+    async function sha256Hex(str) {
+      try {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("mcc-pin:" + str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      } catch (e) { return "plain:" + str; }
+    }
+    // PIN ab live store-data.json ma (hash) save thay che, etle badha device ma same PIN chalse
+    let pinPreload = null;
+    function preloadPinHash() {
+      pinPreload = fetch(DATA_FILE + "?t=" + Date.now(), { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null)
+        .then(d => { if (d && d.config && d.config.adminPinHash) { state.pinHash = d.config.adminPinHash; state.settings.adminPinHash = d.config.adminPinHash; } })
+        .catch(() => {})
+        .then(() => { if (!state.unlocked) render(); });
+      return pinPreload;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function saveLocalBackup() { /* data ab GitHub ma save thay che, browser ma nahi */ }
+
+    function makeAdminFallback(imgName) {
+      let col = "#6E1E32", acc = "#E5C17B", lbl = "Kurti Set";
+      const n = (imgName || "").toLowerCase();
+      if (n.includes("rust")) { col = "#B85038"; acc = "#F3D5A5"; lbl = "Rust Set"; }
+      else if (n.includes("purple")) { col = "#5E3A6E"; acc = "#E8C988"; lbl = "Purple Set"; }
+      else if (n.includes("navy") || n.includes("teal")) { col = "#165B6B"; acc = "#E6B85C"; lbl = "Teal Set"; }
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="260" viewBox="0 0 200 260">
+        <path d="M100 10 L52 34 L100 50 L148 34 Z" fill="#A67649"/>
+        <rect x="74" y="48" width="52" height="125" rx="6" fill="${col}"/>
+        <rect x="86" y="54" width="28" height="36" rx="4" fill="none" stroke="${acc}" stroke-width="2"/>
+        <rect x="80" y="173" width="16" height="72" fill="${col}" opacity="0.9"/>
+        <rect x="104" y="173" width="16" height="72" fill="${col}" opacity="0.9"/>
+        <text x="100" y="256" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#6B6560">${lbl}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    function resolveAdminImgUrl(imgPath) {
+      if (!imgPath) return makeAdminFallback("silk_wine.jpg");
+      const trimmed = String(imgPath).trim();
+      if (trimmed.startsWith("data:") || trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+        return trimmed;
+      }
+      return "./" + trimmed.replace(/^\.?\//, "");
+    }
+
+    function handleAdminImgError(imgEl, rawSrc) {
+      if (imgEl.dataset.fbApplied === "1") return;
+      imgEl.dataset.fbApplied = "1";
+      imgEl.src = makeAdminFallback(rawSrc);
+    }
+
+    function buildStorePayload() {
+      return {
+        updatedAt: new Date().toISOString(),
+        config: {
+          brandName: state.settings.brandName,
+          topBanner: state.settings.topBanner,
+          rackEyebrow: state.settings.rackEyebrow,
+          rackHeading: state.settings.rackHeading,
+          marqueeText: state.settings.marqueeText,
+          whatsappNumber: state.settings.whatsappNumber,
+          upiId: state.settings.upiId,
+          supportEmail: state.settings.supportEmail,
+          singleItemShipping: Number(state.settings.singleItemShipping),
+          freeShippingMinItems: Number(state.settings.freeShippingMinItems),
+          deliveryDays: state.settings.deliveryDays,
+          aboutText: state.settings.aboutText,
+          adminPinHash: state.settings.adminPinHash || state.pinHash || ""
+        },
+        products: state.products
+      };
+    }
+
+    // ---------- GitHub helpers ----------
+    function ghUrl(path) {
+      return `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/contents/${path}`;
+    }
+    function ghHeaders() {
+      return { "Authorization": "Bearer " + state.token, "Accept": "application/vnd.github+json" };
+    }
+    function toB64(str) { return btoa(unescape(encodeURIComponent(str))); }
+    function fromB64(b64) { return decodeURIComponent(escape(atob(b64.replace(/\s/g, "")))); }
+
+    async function ghError(res, kind) {
+      let msg = "";
+      try { msg = (await res.json()).message || ""; } catch (e) {}
+      const err = new Error(kind + " " + res.status + (msg ? " - " + msg : ""));
+      err.status = res.status;
+      return err;
+    }
+
+    async function ghGetFile(path) {
+      const res = await fetch(ghUrl(path) + "?ref=" + GH_BRANCH + "&t=" + Date.now(), { headers: ghHeaders(), cache: "no-store" });
+      if (res.status === 404) return null;
+      if (!res.ok) throw await ghError(res, "GET");
+      return res.json();
+    }
+    async function ghPutFile(path, contentB64, message) {
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const existing = await ghGetFile(path);
+        const body = { message, content: contentB64, branch: GH_BRANCH };
+        if (existing && existing.sha) body.sha = existing.sha;
+        const res = await fetch(ghUrl(path), { method: "PUT", headers: { ...ghHeaders(), "Content-Type": "application/json" }, body: JSON.stringify(body) });
+        if (res.ok) return true;
+        if (res.status !== 409 && res.status !== 422) throw await ghError(res, "PUT");
+      }
+      throw new Error("CONFLICT");
+    }
+
+    // data:image -> repo ma images/ folder ma upload, product.image = "images/xxx.jpg"
+    async function uploadPendingImages() {
+      for (const p of state.products) {
+        if (typeof p.image === "string" && p.image.startsWith("data:")) {
+          const b64 = p.image.split(",")[1];
+          const ext = p.image.startsWith("data:image/png") ? "png" : "jpg";
+          const fname = "images/" + p.id + "-" + Date.now().toString(36) + "." + ext;
+          await ghPutFile(fname, b64, "Add product photo: " + p.name);
+          p.image = fname;
+        }
+      }
+    }
+
+    let publishRunning = false, publishAgain = false, lastLabel = "";
+    async function publishChangesToLiveWebsite(actionLabel = "Update store via Admin Panel") {
+      lastLabel = actionLabel;
+      if (!state.token) {
+        showToast("Pehla GitHub Token connect karo (Live Sync tab)");
+        state.tab = "connect"; render();
+        return;
+      }
+      if (publishRunning) { publishAgain = true; return; }
+      publishRunning = true;
+      do {
+        publishAgain = false;
+        state.savingLive = true; render();
+        try {
+          await uploadPendingImages();
+          const json = JSON.stringify(buildStorePayload(), null, 2);
+          await ghPutFile(DATA_FILE, toB64(json), "Admin: " + lastLabel);
+          showToast("✅ " + lastLabel + " — live site ma 1 minute ma dekhase");
+        } catch (err) {
+          const bad = err.status === 401 || err.status === 403 || err.status === 404;
+          showToast(bad ? "❌ Token ma Contents 'Read and write' permission nathi / token galat che (" + err.message + ")" : "❌ Save nathi thayu: " + err.message);
+          if (bad) state.tab = "connect";
+          publishAgain = false;
+        }
+        state.savingLive = false; render();
+      } while (publishAgain);
+      publishRunning = false;
+    }
+
+    async function syncFromLiveStore(silent = false) {
+      state.loading = true; render();
+      try {
+        let data = null;
+        if (state.token) {
+          const f = await ghGetFile(DATA_FILE);
+          if (f && f.content) data = JSON.parse(fromB64(f.content));
+        } else {
+          const res = await fetch(DATA_FILE + "?t=" + Date.now(), { cache: "no-store" });
+          if (res.ok) data = await res.json();
+        }
+        if (data) {
+          if (data.config) { state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...data.config }; if (data.config.adminPinHash) state.pinHash = data.config.adminPinHash; }
+          if (Array.isArray(data.products)) state.products = data.products;
+          state.loaded = true;
+          if (!silent) showToast("Live store thi load thayu ✅");
+        } else {
+          state.loaded = true;
+        }
+      } catch (e) {
+        if (!silent) showToast("Load nathi thayu: " + e.message);
+      }
+      state.loading = false; render();
+    }
+
+    function handlePhoneImageSelect(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const MAX = 1000;
+          const scale = Math.min(1, MAX / Math.max(img.width, img.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(img.width * scale); c.height = Math.round(img.height * scale);
+          const ctx = c.getContext("2d");
+          const keepAlpha = /image\/(png|webp|gif)/i.test(file.type);
+          if (!keepAlpha) { ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); }
+          ctx.drawImage(img, 0, 0, c.width, c.height);
+          const dataUrl = keepAlpha ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.85);
+          state.pendingImagePreview = dataUrl;
+          const fnInput = document.getElementById("pImage");
+          if (fnInput) fnInput.value = keepAlpha ? "photo-selected.png" : "photo-selected.jpg";
+          const prevImg = document.getElementById("pImgPreview");
+          if (prevImg) { prevImg.dataset.fbApplied = ""; prevImg.src = dataUrl; }
+          showToast("Photo attached! Save karo tyare live thase");
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function unlockPanel(e) {
+      e.preventDefault();
+      const entered = (document.getElementById("pinField")?.value || "").trim();
+      if (pinPreload) await pinPreload;
+      let ok = false;
+      if (state.pinHash) {
+        ok = (await sha256Hex(entered)) === state.pinHash;
+      } else {
+        const localPin = localStorage.getItem("mcc_admin_pin") || "1234";
+        ok = entered === localPin;
+        if (ok && localStorage.getItem("mcc_admin_pin")) {
+          // junu PIN (fakt aa phone ma hatu) live store ma move karo
+          state.pinHash = await sha256Hex(localPin);
+          state.settings.adminPinHash = state.pinHash;
+          state.migratePin = true;
+        }
+      }
+      if (ok) {
+        state.unlocked = true;
+        sessionStorage.setItem("mcc_separate_admin_ok", "1");
+        await syncFromLiveStore(true);
+        if (state.migratePin && state.token) { state.migratePin = false; publishChangesToLiveWebsite("Admin PIN synced for all devices"); }
+        render();
+      } else showToast(state.pinHash ? "Wrong PIN" : "Wrong PIN (Default is 1234)");
+    }
+
+    function lockPanel() {
+      state.unlocked = false;
+      sessionStorage.removeItem("mcc_separate_admin_ok");
+      render();
+    }
+
+    function startAddProduct() {
+      state.editingId = null;
+      state.pendingImagePreview = "";
+      state.tab = "add";
+      render();
+    }
+
+    function startEditProduct(id) {
+      state.editingId = id;
+      state.pendingImagePreview = "";
+      state.tab = "add";
+      render();
+    }
+
+    async function handleSaveProduct(e) {
+      e.preventDefault();
+      const name = document.getElementById("pName").value.trim();
+      const category = document.getElementById("pCategory").value;
+      const price = Number(document.getElementById("pPrice").value) || 0;
+      const mrp = Number(document.getElementById("pMrp").value) || price;
+      const stock = Math.max(0, Number(document.getElementById("pStock").value) || 0);
+      const fabric = document.getElementById("pFabric").value.trim() || "Premium Cotton";
+      const setIncludes = document.getElementById("pIncludes").value.trim() || "Kurti Set";
+      const image = (state.pendingImagePreview || document.getElementById("pImage").value.trim() || "silk_wine.jpg");
+      const sizes = document.getElementById("pSizes").value.split(",").map(s => s.trim()).filter(Boolean);
+      const colors = document.getElementById("pColors").value.split(",").map(c => c.trim()).filter(Boolean);
+      const description = document.getElementById("pDesc").value.trim();
+      const featured = Boolean(document.getElementById("pFeatured")?.checked);
+
+      const isEdit = Boolean(state.editingId);
+      if (isEdit) {
+        const idx = state.products.findIndex(x => x.id === state.editingId);
+        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, category, featured, price, mrp, stock, fabric, setIncludes, image, sizes: sizes.length ? sizes : ["M (38)", "L (40)", "XL (42)"], colors: colors.length ? colors : ["As Shown"], description };
+      } else {
+        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.floor(100 + Math.random() * 900);
+        state.products.push({ id: slug, name, shortName: name.split(" ").slice(0, 3).join(" "), category, featured, price, mrp, stock, image, fabric, setIncludes, sizes: sizes.length ? sizes : ["S (36)", "M (38)", "L (40)", "XL (42)", "XXL (44)"], colors: colors.length ? colors : ["As Shown"], description });
+      }
+
+      state.editingId = null;
+      state.pendingImagePreview = "";
+      state.tab = "products";
+      await publishChangesToLiveWebsite(isEdit ? `Product updated: ${name}` : `New product added: ${name}`);
+    }
+
+    async function handleRemoveProduct(id) {
+      const target = state.products.find(x => x.id === id);
+      if (!target) return;
+      state.products = state.products.filter(x => x.id !== id);
+      await publishChangesToLiveWebsite(`Removed: ${target.name}`);
+    }
+
+    async function handleToggleFeatured(id) {
+      const item = state.products.find(x => x.id === id);
+      if (!item) return;
+      item.featured = item.featured === false ? true : false;
+      await publishChangesToLiveWebsite(`Home rack ${item.featured ? "ON" : "OFF"}: ${item.name}`);
+    }
+
+    async function handleStockChange(id, newVal) {
+      const item = state.products.find(x => x.id === id);
+      if (!item) return;
+      item.stock = Math.max(0, Number(newVal) || 0);
+      await publishChangesToLiveWebsite(`Stock updated: ${item.name} (${item.stock})`);
+    }
+
+    async function handleSaveWebsiteSettings(e) {
+      e.preventDefault();
+      state.settings.brandName = document.getElementById("sBrand").value.trim() || "MAACHAMUNDCREATION";
+      state.settings.topBanner = document.getElementById("sBanner").value.trim();
+      state.settings.rackEyebrow = document.getElementById("sEyebrow").value.trim();
+      state.settings.rackHeading = document.getElementById("sHeading").value.trim();
+      state.settings.marqueeText = document.getElementById("sMarquee").value.trim();
+      state.settings.whatsappNumber = document.getElementById("sWhatsapp").value.trim().replace(/[^0-9]/g, "");
+      state.settings.upiId = document.getElementById("sUpi").value.trim();
+      state.settings.supportEmail = document.getElementById("sEmail").value.trim();
+      state.settings.singleItemShipping = Number(document.getElementById("sShip").value) || 0;
+      state.settings.freeShippingMinItems = Math.max(1, Number(document.getElementById("sFreeMin").value) || 2);
+      state.settings.deliveryDays = document.getElementById("sDays").value.trim();
+      state.settings.aboutText = document.getElementById("sAbout").value.trim();
+      const newPin = document.getElementById("sNewPin").value.trim();
+      if (newPin) {
+        if (newPin.length < 4) { showToast("PIN ochama ochi 4 akda no rakho"); return; }
+        state.pinHash = await sha256Hex(newPin);
+        state.settings.adminPinHash = state.pinHash;
+        localStorage.removeItem("mcc_admin_pin");
+      }
+      await publishChangesToLiveWebsite("Website settings updated");
+    }
+
+    async function saveCloudSyncConfig(e) {
+      e.preventDefault();
+      const t = document.getElementById("cloudUrlInput").value.trim();
+      state.token = t;
+      localStorage.setItem("mcc_gh_token", t);
+      showToast("Token check thai rahyo che...");
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`, { headers: ghHeaders() });
+        if (!res.ok) throw new Error("bad");
+        const info = await res.json();
+        await ghPutFile("admin-token-check.txt", toB64("token ok " + new Date().toISOString()), "Admin token write test");
+        showToast("✅ Connected! Ab badhu live site par save thase");
+        state.tab = "products";
+        await syncFromLiveStore(true);
+      } catch (err) {
+        state.token = ""; localStorage.removeItem("mcc_gh_token");
+        showToast("❌ Token ma write permission nathi: " + err.message);
+        render();
+      }
+    }
+    function disconnectToken() {
+      state.token = ""; localStorage.removeItem("mcc_gh_token"); render();
+    }
+
+    function render() {
+      const root = document.getElementById("adminRoot");
+      const lockBtn = document.getElementById("lockBtn");
+      if (lockBtn) lockBtn.style.display = state.unlocked ? "inline-flex" : "none";
+
+      if (!state.unlocked) {
+        root.innerHTML = `
+          <div class="card" style="max-width:410px; margin:28px auto; text-align:center;">
+            <div class="eyebrow">Private Owner Dashboard</div>
+            <h2 style="font-size:30px; margin:4px 0 8px;">Admin Panel Login</h2>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Enter your 4-digit PIN to add/remove products, update stock, and edit your live website.${state.pinHash ? '' : '<br/><span style="font-size:11.5px;">(Default PIN: <strong>1234</strong>)</span>'}</p>
+            <form onsubmit="unlockPanel(event)">
+              <input type="password" inputmode="numeric" id="pinField" class="form-input" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:0.3em; margin-bottom:14px;" required />
+              <button type="submit" class="btn-primary">Unlock Admin Panel</button>
+            </form>
+          </div>
+        `;
+        return;
+      }
+
+      const editItem = state.editingId ? state.products.find(x => x.id === state.editingId) : null;
+
+      root.innerHTML = `
+        <div class="status-box ${state.token ? 'connected' : ''}">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <strong>${state.token ? '● Live Sync Active (GitHub)' : '○ GitHub Token connect karo'}</strong>
+              <div style="font-size:12px; margin-top:2px;">${state.token ? 'Add / remove / edit / stock — badhu live site par save thay che.' : 'Token vagar live site update nahi thay. Live Sync tab ma setup karo.'}</div>
+            </div>
+            <button class="btn-sm" onclick="state.tab='connect'; render();">${state.token ? 'Sync Settings' : 'Setup Now →'}</button>
+          </div>
+        </div>
+        ${state.loading ? '<div class="card" style="text-align:center; padding:14px; font-size:13px;">Live store thi data load thai rahyo che...</div>' : ''}
+
+        ${state.savingLive ? `<div class="card" style="text-align:center; padding:24px;"><strong style="font-size:15px;">Syncing changes to live website...</strong><div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Please wait 1–2 seconds</div></div>` : ''}
+
+        <div class="tabs">
+          <button class="tab-btn ${state.tab === 'products' ? 'active' : ''}" onclick="state.tab='products'; state.editingId=null; render();">Products &amp; Stocks (${state.products.length})</button>
+          <button class="tab-btn ${state.tab === 'add' ? 'active' : ''}" onclick="startAddProduct()">${editItem ? '✎ Edit Product' : '+ Add Product'}</button>
+          <button class="tab-btn ${state.tab === 'website' ? 'active' : ''}" onclick="state.tab='website'; render();">Edit Full Website</button>
+          <button class="tab-btn ${state.tab === 'connect' ? 'active' : ''}" onclick="state.tab='connect'; render();">⚡ Live Sync</button>
+        </div>
+
+        ${state.tab === 'products' ? `
+          <div>
+            ${state.products.length === 0 ? `<div class="card" style="text-align:center; padding:24px;"><p style="color:var(--muted); margin-bottom:12px;">No products in list. Add a product now.</p><button class="btn-primary" onclick="startAddProduct()">+ Add Product</button></div>` : ''}
+            ${state.products.map(p => {
+              const stk = Number(p.stock ?? 0);
+              const imgSrc = resolveAdminImgUrl(p.image);
+              return `
+                <div class="prod-row">
+                  <img class="prod-thumb" src="${imgSrc}" onerror="handleAdminImgError(this, '${p.image}')" alt="${p.name}" />
+                  <div style="flex:1; min-width:0;">
+                    <div style="font-weight:700; font-size:14.5px; line-height:1.25;">${p.name}</div>
+                    <div style="font-size:12px; color:var(--muted); margin-top:2px;">₹${p.price} <span style="text-decoration:line-through;">₹${p.mrp}</span> • ${p.category === 'tops' ? 'Ladies Top' : 'Kurti'}</div>
+                    <label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; font-weight:600; cursor:pointer;"><input type="checkbox" ${p.featured === false ? '' : 'checked'} onchange="handleToggleFeatured('${p.id}')" /> 🏠 Home page rack ma batavo</label>
+                    <div style="display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                      <span style="font-size:12px; font-weight:600;">Stock:</span>
+                      <button class="btn-sm" onclick="handleStockChange('${p.id}', ${stk - 1})">−</button>
+                      <input type="number" min="0" value="${stk}" onchange="handleStockChange('${p.id}', this.value)" style="width:58px; padding:4px 6px; border:1px solid var(--border); border-radius:7px; text-align:center; font-weight:700; font-size:13px;" />
+                      <button class="btn-sm" onclick="handleStockChange('${p.id}', ${stk + 1})">+</button>
+                      <span class="stock-badge ${stk <= 0 ? 'out' : (stk <= 4 ? 'low' : '')}">${stk <= 0 ? 'Out of Stock' : stk + ' pcs'}</span>
+                    </div>
+                  </div>
+                  <div style="display:flex; flex-direction:column; gap:6px; flex-shrink:0;">
+                    <button class="btn-sm" onclick="startEditProduct('${p.id}')">Edit</button>
+                    <button class="btn-sm danger" onclick="handleRemoveProduct('${p.id}')">Remove</button>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        ` : ''}
+
+        ${state.tab === 'add' ? `
+          <div class="card">
+            <h2 style="font-size:26px; margin-bottom:14px;">${editItem ? 'Edit Product' : 'Add New Product to Live Website'}</h2>
+            <form onsubmit="handleSaveProduct(event)">
+              <div class="form-group">
+                <label>Select Product Photo from Phone</label>
+                <input type="file" accept="image/*" class="form-input" onchange="handlePhoneImageSelect(this)" />
+                <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
+                  <img id="pImgPreview" class="prod-thumb" src="${state.pendingImagePreview || resolveAdminImgUrl(editItem ? editItem.image : 'silk_wine.jpg')}" onerror="handleAdminImgError(this, '${editItem ? editItem.image : 'silk_wine.jpg'}')" />
+                  <div style="flex:1;">
+                    <label style="font-size:11px;">Image Filename or URL</label>
+                    <input required class="form-input" id="pImage" value="${editItem ? editItem.image : ''}" placeholder="e.g. silk_wine.jpg or pick photo" />
+                  </div>
+                </div>
+              </div>
+              <div class="form-group"><label>Product Name *</label><input required class="form-input" id="pName" value="${editItem ? editItem.name : ''}" placeholder="e.g. Maroon Cotton Kurti Set" /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Category *</label><select class="form-select" id="pCategory"><option value="kurtis" ${(!editItem || editItem.category === 'kurtis') ? 'selected' : ''}>Kurtis</option><option value="tops" ${(editItem && editItem.category === 'tops') ? 'selected' : ''}>Ladies Tops</option></select></div>
+                <div class="form-group"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="pFeatured" ${(editItem && editItem.featured !== false) ? 'checked' : ''} /> 🏠 Home page na scrolling rack ma batavo</label></div>
+                <div class="form-group"><label>Available Stock (Quantity) *</label><input required type="number" min="0" class="form-input" id="pStock" value="${editItem ? (editItem.stock ?? 10) : 10}" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Selling Price (₹) *</label><input required type="number" min="1" class="form-input" id="pPrice" value="${editItem ? editItem.price : ''}" placeholder="e.g. 799" /></div>
+                <div class="form-group"><label>MRP / Original Price (₹) *</label><input required type="number" min="1" class="form-input" id="pMrp" value="${editItem ? editItem.mrp : ''}" placeholder="e.g. 1299" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Fabric</label><input class="form-input" id="pFabric" value="${editItem ? editItem.fabric : ''}" placeholder="e.g. Pure Cotton / Mul Chanderi" /></div>
+                <div class="form-group"><label>Set Includes</label><input class="form-input" id="pIncludes" value="${editItem ? editItem.setIncludes : ''}" placeholder="e.g. Kurti + Palazzo + Dupatta" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Sizes (comma separated)</label><input class="form-input" id="pSizes" value="${editItem ? editItem.sizes.join(', ') : 'S (36), M (38), L (40), XL (42), XXL (44)'}" /></div>
+                <div class="form-group"><label>Colours (comma separated)</label><input class="form-input" id="pColors" value="${editItem ? editItem.colors.join(', ') : 'As Shown'}" /></div>
+              </div>
+              <div class="form-group"><label>Description</label><textarea rows="3" class="form-textarea" id="pDesc" placeholder="Product details...">${editItem ? editItem.description : ''}</textarea></div>
+              <div style="display:flex; gap:10px;">
+                <button type="submit" class="btn-primary" ${state.savingLive ? 'disabled' : ''}>${editItem ? 'Save & Update Live Website' : 'Add & Save to Live Website'}</button>
+                ${editItem ? `<button type="button" class="btn-sm" onclick="state.editingId=null; state.tab='products'; render();">Cancel</button>` : ''}
+              </div>
+            </form>
+          </div>
+        ` : ''}
+
+        ${state.tab === 'website' ? `
+          <div class="card">
+            <h2 style="font-size:26px; margin-bottom:14px;">Edit Full Website Content &amp; Settings</h2>
+            <form onsubmit="handleSaveWebsiteSettings(event)">
+              <div class="form-group"><label>Brand Name</label><input required class="form-input" id="sBrand" value="${state.settings.brandName}" /></div>
+              <div class="form-group"><label>Top Offer Strip Banner</label><input class="form-input" id="sBanner" value="${state.settings.topBanner}" /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Rack Subtitle</label><input class="form-input" id="sEyebrow" value="${state.settings.rackEyebrow}" /></div>
+                <div class="form-group"><label>Rack Main Heading</label><input class="form-input" id="sHeading" value="${state.settings.rackHeading}" /></div>
+              </div>
+              <div class="form-group"><label>Scrolling Patti Text</label><input class="form-input" id="sMarquee" value="${state.settings.marqueeText}" /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>WhatsApp Order Number (with 91)</label><input required class="form-input" id="sWhatsapp" value="${state.settings.whatsappNumber}" placeholder="919876543210" /></div>
+                <div class="form-group"><label>Prepaid UPI ID</label><input required class="form-input" id="sUpi" value="${state.settings.upiId}" placeholder="yourname@upi" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Support Email</label><input class="form-input" id="sEmail" value="${state.settings.supportEmail}" /></div>
+                <div class="form-group"><label>Delivery Days</label><input class="form-input" id="sDays" value="${state.settings.deliveryDays}" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Single Item Delivery Charge (₹)</label><input type="number" min="0" class="form-input" id="sShip" value="${state.settings.singleItemShipping}" /></div>
+                <div class="form-group"><label>Free Delivery Minimum Items</label><input type="number" min="1" class="form-input" id="sFreeMin" value="${state.settings.freeShippingMinItems}" /></div>
+              </div>
+              <div class="form-group"><label>About Us Story</label><textarea rows="3" class="form-textarea" id="sAbout">${state.settings.aboutText}</textarea></div>
+              <div class="form-group"><label>Change Admin PIN (Optional)</label><input type="password" inputmode="numeric" class="form-input" id="sNewPin" placeholder="Enter new 4-digit PIN" /></div>
+              <button type="submit" class="btn-primary" ${state.savingLive ? 'disabled' : ''}>Save &amp; Update Live Website</button>
+            </form>
+          </div>
+        ` : ''}
+
+        ${state.tab === 'connect' ? `
+          <div class="card">
+            <h2 style="font-size:26px; margin-bottom:6px;">Live Sync Setup (ek j vaar)</h2>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+              Admin panel tamari GitHub repo ma <strong>store-data.json</strong> ane photos save kare che, etle badha device ma ane live site par same data dekhase.
+            </p>
+            <ol style="font-size:12.5px; color:var(--muted); padding-left:18px; margin-bottom:10px; line-height:1.75;">
+              <li>GitHub ma jao: <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</strong>.</li>
+              <li>Repository access: <strong>Only select repositories → Maachamundcreation.github.io</strong>.</li>
+              <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong>. Expiry: 1 year.</li>
+              <li>Generate karo ane token (github_pat_...) niche paste karo.</li>
+            </ol>
+            <form onsubmit="saveCloudSyncConfig(event)">
+              <div class="form-group">
+                <label>GitHub Token *</label>
+                <input required type="password" class="form-input" id="cloudUrlInput" value="${state.token}" placeholder="github_pat_..." />
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn-primary">Save &amp; Connect</button>
+                ${state.token ? '<button type="button" class="btn-sm danger" onclick="disconnectToken()">Disconnect</button>' : ''}
+              </div>
+            </form>
+            <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">Token fakt tamara browser ma save thay che. Biji vaar navu device vaparo to token farithi nakhvo padse.</p>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    render();
+    preloadPinHash();
+    if (state.unlocked) syncFromLiveStore(true);
+  </script>
+</body>
+</html>

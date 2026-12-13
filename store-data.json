@@ -1,0 +1,165 @@
+{
+  "updatedAt": "2026-12-12T20:44:45.891Z",
+  "config": {
+    "brandName": "M CREATION",
+    "topBanner": "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
+    "rackEyebrow": "Curated Ethnic Wardrobe",
+    "rackHeading": "Ladies Kurtis & Tops Rack",
+    "marqueeText": "LADIES KURTIS & TOPS • BUY ANY 2 & GET FREE DELIVERY • PREPAID UPI ONLY • MAACHAMUNDCREATION",
+    "whatsappNumber": "919999999999",
+    "upiId": "maachamundcreation@upi",
+    "supportEmail": "maachamundcreation@gmail.com",
+    "singleItemShipping": 60,
+    "freeShippingMinItems": 2,
+    "deliveryDays": "4–7 Business Days",
+    "aboutText": "Maachamundcreation is dedicated to bringing comfortable, graceful, and thoughtfully detailed Indian ethnic wear directly to your wardrobe. From breathable Mul Chanderi festive sets to everyday Bamboo Cotton and pure cotton kurtis, every piece is handpicked for fabric softness, clean embroidery, and flattering fits across sizes S to XXL.",
+    "adminPinHash": "04beba55301be66c708c12706838fab5e909c1fc33ee20b8a57ab5ca06948011"
+  },
+  "products": [
+    {
+      "id": "charvi-wine-set",
+      "name": "Charvi 3-Piece Mul Chanderi Kurti Set",
+      "category": "kurtis",
+      "price": 899,
+      "mrp": 1399,
+      "stock": 15,
+      "image": "images/charvi-wine-set-mxj7yjfk.png",
+      "fabric": "Premium Mul Chanderi",
+      "setIncludes": "Embroidered Kurti + Palazzo Pant + Sheer Buti Dupatta",
+      "sizes": [
+        "S (36)",
+        "M (38)",
+        "L (40)",
+        "XL (42)",
+        "XXL (44)"
+      ],
+      "colors": [
+        "Wine (Shown)",
+        "Red",
+        "Yellow",
+        "Maroon",
+        "Blue",
+        "Olive"
+      ],
+      "description": "Rich wine Mul Chanderi straight kurti adorned with a U-shaped zari & thread neckline placket, embroidered cuffs, and vertical floral vine work along the hem. Paired with matching wide-leg palazzo pants and a gold-buti sheer dupatta.",
+      "featured": true
+    },
+    {
+      "id": "panihari-teal-set",
+      "name": "Panihari 2-Piece Cotton Kurti & Palazzo Set",
+      "category": "kurtis",
+      "price": 749,
+      "mrp": 1199,
+      "stock": 12,
+      "image": "images/panihari-teal-set-mxj7zxap.png",
+      "fabric": "Pure Breathable Cotton",
+      "setIncludes": "Embroidered Straight Kurti + Matching Wide Palazzo",
+      "sizes": [
+        "S (36)",
+        "M (38)",
+        "L (40)",
+        "XL (42)",
+        "XXL (44)"
+      ],
+      "colors": [
+        "Deep Teal Blue"
+      ],
+      "description": "Comfortable all-day deep teal cotton kurti featuring an intricate Rajasthani Panihari chest motif and delicate coral-pink scattered micro-butis. Paired with matching straight wide-leg palazzo pants.",
+      "featured": true
+    },
+    {
+      "id": "purvi-purple-set",
+      "name": "Purvi Purple 3-Piece Bamboo Cotton Set",
+      "category": "kurtis",
+      "price": 949,
+      "mrp": 1499,
+      "stock": 10,
+      "image": "images/purvi-purple-set-mxj807w0.png",
+      "fabric": "Soft Bamboo Cotton (With Pocket)",
+      "setIncludes": "Yoke Embroidered Kurti (With Pocket) + Straight Pant + Printed Dupatta",
+      "sizes": [
+        "M (38)",
+        "L (40)",
+        "XL (42)",
+        "XXL (44)"
+      ],
+      "colors": [
+        "Plum Purple"
+      ],
+      "description": "Elegant plum purple Bamboo Cotton 3-piece suit featuring a framed ivory-and-gold floral yoke embroidery, functional side pocket, matching narrow straight pants, and an ethnic block-printed dupatta.",
+      "featured": true
+    },
+    {
+      "id": "short-kurti-420",
+      "name": "Short kurti",
+      "shortName": "Short kurti",
+      "category": "tops",
+      "featured": false,
+      "price": 399,
+      "mrp": 599,
+      "stock": 10,
+      "image": "images/short-kurti-420-mxdf0tem.jpg",
+      "fabric": "Pure cotton",
+      "setIncludes": "Only kurti",
+      "sizes": [
+        "S (36)",
+        "M (38)",
+        "L (40)",
+        "XL (42)",
+        "XXL (44)"
+      ],
+      "colors": [
+        "As Shown"
+      ],
+      "description": ""
+    },
+    {
+      "id": "3-pice-831",
+      "name": "3 pice",
+      "shortName": "3 pice",
+      "category": "kurtis",
+      "featured": true,
+      "price": 50,
+      "mrp": 100,
+      "stock": 10,
+      "image": "images/3-pice-831-mxj80lg8.png",
+      "fabric": "Pure cotton",
+      "setIncludes": "Yoke Embroidered Kurti (With Pocket) + Straight Pant + Printed Dupatta",
+      "sizes": [
+        "S (36)",
+        "M (38)",
+        "L (40)",
+        "XL (42)",
+        "XXL (44)"
+      ],
+      "colors": [
+        "As Shown"
+      ],
+      "description": ""
+    },
+    {
+      "id": "test-879",
+      "name": "Test",
+      "shortName": "Test",
+      "category": "tops",
+      "featured": true,
+      "price": 258,
+      "mrp": 369,
+      "stock": 10,
+      "image": "images/test-879-mxj7ftg4.png",
+      "fabric": "Premium Mul Chanderi",
+      "setIncludes": "Test",
+      "sizes": [
+        "S (36)",
+        "M (38)",
+        "L (40)",
+        "XL (42)",
+        "XXL (44)"
+      ],
+      "colors": [
+        "As Shown"
+      ],
+      "description": ""
+    }
+  ]
+}

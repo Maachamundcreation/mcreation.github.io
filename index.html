@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Maachamundcreation | Ladies Kurtis & Tops</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- CSS head ma j (render-blocking) -> unstyled flash nahi aave -->
+  <link rel="stylesheet" href="css/style.css?v=15" onerror="this.remove();var l=document.createElement('link');l.rel='stylesheet';l.href='Css/style.css?v=15';document.head.appendChild(l)" />
+  <style>
+    main#appRoot:empty { min-height:100vh; min-height:100dvh; }
+    main#appRoot:empty ~ footer { display:none; }
+  </style>
+  <link rel="preload" as="script" href="shared/data.js?v=15" />
+  <link rel="preload" as="script" href="shared/core.js?v=15" />
+  <link rel="preload" as="script" href="shared/product-popup.js?v=15" />
+  <link rel="preload" as="script" href="shared/cart.js?v=15" />
+  <link rel="preload" as="script" href="shared/product-card.js?v=15" />
+  <link rel="preload" as="script" href="pages/home.js?v=15" />
+  <link rel="preload" as="script" href="pages/all-collections.js?v=15" />
+  <link rel="preload" as="script" href="pages/kurtis.js?v=15" />
+  <link rel="preload" as="script" href="pages/tops.js?v=15" />
+  <link rel="preload" as="script" href="pages/wishlist.js?v=15" />
+  <link rel="preload" as="script" href="pages/account.js?v=15" />
+  <link rel="preload" as="script" href="pages/tracking.js?v=15" />
+  <link rel="preload" as="script" href="pages/about.js?v=15" />
+  <link rel="preload" as="script" href="pages/contact.js?v=15" />
+  <link rel="preload" as="script" href="pages/checkout.js?v=15" />
+  <link rel="preload" as="script" href="pages/legal.js?v=15" />
+  <link rel="preload" as="script" href="pages/product-detail.js?v=15" />
+  <link rel="preload" as="script" href="pages/search.js?v=15" />
+  <link rel="preload" as="script" href="shared/app.js?v=15" />
+</head>
+<body>
+
+  <div class="top-strip" id="topStrip">Buy Any 2 Kurtis &amp; Get FREE Delivery • Prepaid UPI Only</div>
+
+  <header>
+    <div class="nav-bar">
+      <div class="nav-left">
+        <button class="icon-btn" onclick="toggleMenu(true)" aria-label="Menu">
+          <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <button class="brand-logo" id="headerBrand" onclick="navigate('home')">MAACHAMUNDCREATION</button>
+      </div>
+
+      <nav class="desktop-links">
+        <button onclick="navigate('home')">Home</button>
+        <button onclick="navigate('collections')">All Collections</button>
+        <button onclick="navigate('kurtis')">Kurtis</button>
+        <button onclick="navigate('tops')">Tops</button>
+        <button onclick="navigate('about')">About Us</button>
+        <button onclick="navigate('contact')">Contact &amp; FAQ</button>
+      </nav>
+
+      <div class="nav-actions">
+        <button class="icon-btn" onclick="navigate('search')" aria-label="Search">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        </button>
+        <button class="icon-btn" onclick="navigate('wishlist')" aria-label="Wishlist">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.7-9.5-9.2C1 7.8 3.5 4.5 7 4.5c2 0 3.7 1.1 5 2.7 1.3-1.6 3-2.7 5-2.7 3.5 0 6 3.3 4.5 6.8-2 4.5-9.5 9.2-9.5 9.2z"/></svg>
+          <span class="badge-count" id="wishBadge">0</span>
+        </button>
+        <button class="icon-btn" onclick="navigate('account')" aria-label="Account">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.8-3.8 5-5.5 8-5.5s6.2 1.7 8 5.5"/></svg>
+        </button>
+        <button class="icon-btn" onclick="openCartDrawer()" aria-label="Cart">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+          <span class="badge-count" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="overlay" id="menuOverlay" onclick="if(event.target===this) toggleMenu(false)"></div>
+  <aside class="menu-drawer" id="menuDrawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <span class="serif" style="font-weight:700; font-size:18px; letter-spacing:0.08em;">MAACHAMUNDCREATION</span>
+      <button class="icon-btn" onclick="toggleMenu(false)">✕</button>
+    </div>
+    <ul class="menu-list">
+      <li><button onclick="navigate('home'); toggleMenu(false)">Home (Interactive Rack)</button></li>
+      <li><button onclick="navigate('collections'); toggleMenu(false)">All Collections</button></li>
+      <li><button onclick="navigate('kurtis'); toggleMenu(false)">Kurtis Category</button></li>
+      <li><button onclick="navigate('tops'); toggleMenu(false)">Ladies Tops Category</button></li>
+      <li><button onclick="navigate('wishlist'); toggleMenu(false)">My Wishlist</button></li>
+      <li><button onclick="navigate('account'); toggleMenu(false)">My Account / Login</button></li>
+      <li><button onclick="navigate('tracking'); toggleMenu(false)">Order History &amp; Tracking</button></li>
+      <li><button onclick="navigate('about'); toggleMenu(false)">About Us</button></li>
+      <li><button onclick="navigate('contact'); toggleMenu(false)">Contact Us &amp; FAQ</button></li>
+    </ul>
+  </aside>
+
+  <main id="appRoot"></main>
+
+  <div class="overlay" id="bigProductOverlay" onclick="if(event.target===this) closeBigModal()">
+    <div class="zoom-modal-box" id="bigProductSheet"></div>
+  </div>
+
+  <div class="overlay" id="cartOverlay" onclick="if(event.target===this) closeCartDrawer()">
+    <div class="drawer-sheet" id="cartSheet"></div>
+  </div>
+
+  <div class="overlay" id="sizeOverlay" onclick="if(event.target===this) closeSizeModal()">
+    <div class="drawer-sheet">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+        <h3 style="font-size:24px;">Kurti Size Chart (Inches)</h3>
+        <button class="icon-btn" onclick="closeSizeModal()">✕</button>
+      </div>
+      <p style="font-size:12.5px; color:var(--muted); margin-bottom:12px;">Measure a well-fitting kurti from armpit to armpit and double it for Bust size.</p>
+      <table style="width:100%; border-collapse:collapse; font-size:13px; text-align:center;">
+        <thead>
+          <tr style="background:var(--surface-soft); border-bottom:1px solid var(--border);">
+            <th style="padding:9px;">Size</th>
+            <th style="padding:9px;">Bust</th>
+            <th style="padding:9px;">Waist</th>
+            <th style="padding:9px;">Hip</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">S</td><td>36"</td><td>32"</td><td>38"</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">M</td><td>38"</td><td>34"</td><td>40"</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">L</td><td>40"</td><td>36"</td><td>42"</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">XL</td><td>42"</td><td>38"</td><td>44"</td></tr>
+          <tr><td style="padding:8px; font-weight:600;">XXL</td><td>44"</td><td>40"</td><td>46"</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <h3 style="font-size:21px; letter-spacing:0.1em; margin-bottom:10px;">MAACHAMUNDCREATION</h3>
+        <p style="font-size:13.5px; color:var(--muted); max-width:340px;">
+          Thoughtfully curated Indian ladies tops and kurtis in breathable Mul Chanderi, Bamboo Cotton, and Soft Cotton. Crafted for daily, office, and festive elegance.
+        </p>
+        <div style="margin-top:12px;">
+          <span class="tag-pill">Buy 2 Free Delivery</span>
+          <span class="tag-pill">Prepaid UPI Only</span>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h4>Shop</h4>
+        <ul>
+          <li><button onclick="navigate('collections')">All Collections</button></li>
+          <li><button onclick="navigate('kurtis')">Kurtis Category</button></li>
+          <li><button onclick="navigate('tops')">Ladies Tops</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Customer Care</h4>
+        <ul>
+          <li><button onclick="navigate('account')">My Account / Login</button></li>
+          <li><button onclick="navigate('tracking')">Order History &amp; Tracking</button></li>
+          <li><button onclick="navigate('wishlist')">My Wishlist</button></li>
+          <li><button onclick="navigate('about')">About Us</button></li>
+          <li><button onclick="navigate('contact')">Contact &amp; FAQ</button></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Legal &amp; Policies</h4>
+        <ul>
+          <li><button onclick="navigate('shipping')">Shipping &amp; Delivery Policy</button></li>
+          <li><button onclick="navigate('returns')">Return &amp; Exchange Policy</button></li>
+          <li><button onclick="navigate('privacy')">Privacy Policy &amp; Terms</button></li>
+        </ul>
+      </div>
+    </div>
+    <div style="max-width:1180px; margin:24px auto 0; padding-top:16px; border-top:1px solid var(--border); font-size:12px; color:var(--muted); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px;">
+      <span>© 2026 Maachamundcreation. All rights reserved.</span>
+      <span>Only Exchange on Size / Wrong Product (Unboxing Video Mandatory)</span>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ===== LOADER: badhi css/js files ek pachi ek load kare. Koi file na male to screen par lal box ma batave ===== */
+    (function () {
+      var V = "?v=15", problems = [];
+      var CSS = ["css/style.css", "Css/style.css"];
+      var JS = [
+        ["shared/data.js"], ["shared/core.js"], ["shared/product-popup.js"], ["shared/cart.js"], ["shared/product-card.js"],
+        ["pages/home.js", "pages/1-home.js"], ["pages/all-collections.js", "pages/2-all-collections.js"],
+        ["pages/kurtis.js", "pages/3-kurtis.js"], ["pages/tops.js", "pages/4-tops.js"],
+        ["pages/wishlist.js", "pages/5-wishlist.js"], ["pages/account.js", "pages/6-account.js"],
+        ["pages/tracking.js", "pages/7-tracking.js"], ["pages/about.js", "pages/8-about.js"],
+        ["pages/contact.js", "pages/9-contact.js"], ["pages/checkout.js", "pages/extra-checkout.js"],
+        ["pages/legal.js", "pages/extra-legal.js"], ["pages/product-detail.js", "pages/extra-product-detail.js"],
+        ["pages/search.js", "pages/extra-search.js"],
+        ["shared/app.js"]
+      ];
+      function box() {
+        var b = document.getElementById("loadProblems");
+        if (!b) {
+          b = document.createElement("div"); b.id = "loadProblems";
+          b.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#b00020;color:#fff;font:13px/1.4 Arial,sans-serif;padding:10px 12px;border-radius:8px;white-space:pre-wrap;max-height:40vh;overflow:auto";
+          document.body.appendChild(b);
+        }
+        b.textContent = "Website ma problem:\n" + problems.join("\n");
+      }
+      function report(msg) { problems.push(msg); if (document.body) box(); else document.addEventListener("DOMContentLoaded", box); }
+      window.addEventListener("error", function (e) { if (e.message && e.message !== "Script error.") report("JS error: " + e.message + " (" + (e.filename || "").split("/").slice(-2).join("/") + ":" + e.lineno + ")"); });
+      function loadCss(i) {
+        if (i >= CSS.length) { report("CSS file male nathi: css/style.css"); return; }
+        var l = document.createElement("link"); l.rel = "stylesheet"; l.href = CSS[i] + V;
+        l.onerror = function () { l.remove(); loadCss(i + 1); };
+        document.head.appendChild(l);
+      }
+      function loadJs(n, k) {
+        if (n >= JS.length) return;
+        if (k >= JS[n].length) { report("File male nathi: " + JS[n][0] + (JS[n][0].indexOf("app.js") > -1 ? " (site chalshe nahi)" : "")); loadJs(n + 1, 0); return; }
+        var s = document.createElement("script"); s.src = JS[n][k] + V;
+        s.onload = function () { loadJs(n + 1, 0); };
+        s.onerror = function () { s.remove(); loadJs(n, k + 1); };
+        document.body.appendChild(s);
+      }
+      if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { loadJs(0, 0); });
+      else loadJs(0, 0);
+    })();
+  </script>
+</body>
+</html>
