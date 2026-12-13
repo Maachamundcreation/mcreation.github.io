@@ -18,6 +18,8 @@ if (typeof window.render !== "function") window.render = function () {};
       liveCloudUrl: ""
     };
 
+    let REELS = [];   /* admin panel ma "Reels" tab thi aave che (store-data.json) */
+
     let PRODUCTS = [
       {
         id: "charvi-wine-set",
@@ -140,6 +142,7 @@ if (typeof window.render !== "function") window.render = function () {};
         LIVE_CLOUD_URL = STORE_CONFIG.liveCloudUrl;
         localStorage.setItem("mcc_live_cloud_url", LIVE_CLOUD_URL);
       }
+      if (Array.isArray(data.reels)) REELS = data.reels;
       if (Array.isArray(data.products)) {
         PRODUCTS = data.products;
         state.activeRackIndex = 0;
