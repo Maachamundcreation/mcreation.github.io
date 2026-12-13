@@ -321,7 +321,7 @@
 
 
     const GH_OWNER = "Maachamundcreation";
-    const GH_REPO = "Maachamundcreation.github.io";
+    const GH_REPO = "mcreation.github.io";
     const GH_BRANCH = "main";
     const DATA_FILE = "store-data.json";
 
@@ -330,6 +330,7 @@
       tab: "products",
       editingId: null,
       products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+      reels: [],
       settings: { ...DEFAULT_SETTINGS },
       token: localStorage.getItem("mcc_gh_token") || "",
       pendingImagePreview: "",
@@ -415,7 +416,8 @@
           aboutText: state.settings.aboutText,
           adminPinHash: state.settings.adminPinHash || state.pinHash || ""
         },
-        products: state.products
+        products: state.products,
+        reels: state.reels
       };
     }
 
@@ -511,6 +513,7 @@
         if (data) {
           if (data.config) { state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...data.config }; if (data.config.adminPinHash) state.pinHash = data.config.adminPinHash; }
           if (Array.isArray(data.products)) state.products = data.products;
+          if (Array.isArray(data.reels)) state.reels = data.reels;
           state.loaded = true;
           if (!silent) showToast("Live store thi load thayu ✅");
         } else {
@@ -647,6 +650,40 @@
       await publishChangesToLiveWebsite(`Stock updated: ${item.name} (${item.stock})`);
     }
 
+    const escA = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    function parseReelLink(raw) {
+      let u = raw.trim();
+      if (!/^https?:\/\//i.test(u)) return { err: "Link https:// thi shuru thavi joie" };
+      if (/(instagram\.com|facebook\.com|fb\.watch|fb\.com)/i.test(u)) return { err: "Instagram/Facebook link website ma chalti nathi. YouTube Shorts ke seedhi .mp4 link vapro." };
+      if (/drive\.google\.com/i.test(u)) return { err: "Google Drive link bharose layak nathi. YouTube Shorts ke .mp4 link vapro." };
+      if (/(youtube\.com|youtu\.be)/i.test(u)) {
+        if (!/(?:shorts\/|v=|youtu\.be\/|embed\/)[\w-]{11}/.test(u)) return { err: "YouTube link samjayi nahi, pura video/shorts link nakho" };
+        return { youtube: u };
+      }
+      if (/dropbox\.com/i.test(u)) u = /[?&]raw=1/.test(u) ? u : (/[?&]dl=0/.test(u) ? u.replace(/([?&])dl=0/, "$1raw=1") : u + (u.includes("?") ? "&" : "?") + "raw=1");
+      else if (!/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(u) && !/cloudinary\.com/i.test(u)) return { err: "Aa seedhi video link nathi lagti (.mp4 ma purn thavi joie)" };
+      return { video: u };
+    }
+    async function addReel(e) {
+      e.preventDefault();
+      const r = parseReelLink(document.getElementById("rlLink").value);
+      if (r.err) { showToast(r.err); return; }
+      const pid = document.getElementById("rlProduct").value, t = document.getElementById("rlTitle").value.trim(), v = document.getElementById("rlViews").value.trim();
+      if (pid) r.product = pid; if (t) r.title = t; if (v) r.views = v;
+      state.reels.push(r);
+      await publishChangesToLiveWebsite("Reel added");
+    }
+    async function removeReel(i) {
+      if (!confirm("Aa reel kadhi nakhvi?")) return;
+      state.reels.splice(i, 1);
+      await publishChangesToLiveWebsite("Reel removed");
+    }
+    async function moveReel(i, d) {
+      const j = i + d; if (j < 0 || j >= state.reels.length) return;
+      [state.reels[i], state.reels[j]] = [state.reels[j], state.reels[i]];
+      await publishChangesToLiveWebsite("Reels order changed");
+    }
+
     async function handleSaveWebsiteSettings(e) {
       e.preventDefault();
       state.settings.brandName = document.getElementById("sBrand").value.trim() || "MAACHAMUNDCREATION";
@@ -734,6 +771,7 @@
         <div class="tabs">
           <button class="tab-btn ${state.tab === 'products' ? 'active' : ''}" onclick="state.tab='products'; state.editingId=null; render();">Products &amp; Stocks (${state.products.length})</button>
           <button class="tab-btn ${state.tab === 'add' ? 'active' : ''}" onclick="startAddProduct()">${editItem ? '✎ Edit Product' : '+ Add Product'}</button>
+          <button class="tab-btn ${state.tab === 'reels' ? 'active' : ''}" onclick="state.tab='reels'; render();">🎬 Reels (${state.reels.length})</button>
           <button class="tab-btn ${state.tab === 'website' ? 'active' : ''}" onclick="state.tab='website'; render();">Edit Full Website</button>
           <button class="tab-btn ${state.tab === 'connect' ? 'active' : ''}" onclick="state.tab='connect'; render();">⚡ Live Sync</button>
         </div>
@@ -808,6 +846,29 @@
                 ${editItem ? `<button type="button" class="btn-sm" onclick="state.editingId=null; state.tab='products'; render();">Cancel</button>` : ''}
               </div>
             </form>
+          </div>
+        ` : ''}
+
+        ${state.tab === 'reels' ? `
+          <div class="card">
+            <h2 style="font-size:26px; margin-bottom:6px;">Most Popular Reels</h2>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Home page na 3D reels ma video link nakho. <strong>YouTube Shorts / YouTube link</strong> ke <strong>seedhi .mp4 link</strong> chale che. Instagram / Facebook / Google Drive link chalti nathi.</p>
+            <form onsubmit="addReel(event)" style="display:grid; gap:10px; margin-bottom:18px;">
+              <input required class="form-input" id="rlLink" placeholder="https://youtube.com/shorts/...  ke  https://.../video.mp4" />
+              <select class="form-select" id="rlProduct"><option value="">Shop this button: koi product nahi (optional)</option>${state.products.map(p => `<option value="${escA(p.id)}">${escA(p.shortName || p.name)}</option>`).join('')}</select>
+              <input class="form-input" id="rlTitle" placeholder="Title (optional)" />
+              <input class="form-input" id="rlViews" placeholder="Views, jem ke 12K (fakt sachcha aankda j lakho, optional)" />
+              <button type="submit" class="btn-primary">+ Reel Add Karo</button>
+            </form>
+            ${state.reels.length === 0 ? '<p style="font-size:13px; color:var(--muted);">Haji koi reel nathi. Reel add karo tya sudhi home page par reels section dekhase nahi.</p>' : state.reels.map((r, i) => `
+              <div style="display:flex; gap:8px; align-items:center; padding:10px 0; border-top:1px solid var(--border, #eee); flex-wrap:wrap;">
+                <strong style="min-width:22px;">${i + 1}</strong>
+                <span class="btn-sm" style="pointer-events:none;">${r.youtube ? 'YouTube' : 'MP4'}</span>
+                <div style="flex:1; min-width:140px; font-size:12.5px; word-break:break-all;">${escA(r.youtube || r.video)}${r.title ? `<div style="color:var(--muted);">${escA(r.title)}</div>` : ''}</div>
+                <button class="btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveReel(${i}, -1)">↑</button>
+                <button class="btn-sm" ${i === state.reels.length - 1 ? 'disabled' : ''} onclick="moveReel(${i}, 1)">↓</button>
+                <button class="btn-sm danger" onclick="removeReel(${i})">Remove</button>
+              </div>`).join('')}
           </div>
         ` : ''}
 
