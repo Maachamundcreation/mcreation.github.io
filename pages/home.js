@@ -162,6 +162,8 @@
             <div class="trust-card"><strong>Easy Exchange</strong><span>Size / wrong item</span></div>
           </div>
 
+          ${renderReels()}
+
           <div class="section-head">
             <h2>Our Kurti Collection</h2>
             <button class="link-subtle" onclick="navigate('collections')">View All →</button>
@@ -268,3 +270,81 @@
     let __rackW = window.innerWidth;
     window.addEventListener("resize", () => { if (window.innerWidth !== __rackW) { __rackW = window.innerWidth; rackFitHero(); } });
     window.addEventListener("orientationchange", () => setTimeout(rackFitHero, 250));
+
+
+    /* ===== MOST POPULAR REELS: 3D adhdhu-gol (half ring), video aapo-aap chale ===== */
+    /* REELS list admin panel (🎬 Reels tab) thi store-data.json ma aave che, ahi code ma kai lakhvanu nathi. */
+    let _rl = { i: 0, pause: 0, x: null, moved: false };
+
+    function reelYid(x) { const m = String(x).match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/); return m ? m[1] : String(x); }
+    function reelYT(c, on) {
+      const f = c.querySelector(".rl-yt"); if (!f) return;
+      if (on && f.dataset.live !== "1") { f.dataset.live = "1"; const id = f.dataset.yt; f.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1`; }
+      else if (!on && f.dataset.live === "1") { f.dataset.live = "0"; f.classList.remove("on"); f.src = "about:blank"; }
+    }
+    function reelYSound(c, on) { const f = c.querySelector(".rl-yt"); if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: "command", func: on ? "unMute" : "mute", args: [] }), "*"); }
+
+    function reelItems() {
+      return REELS.map((r, i) => ({ ...r, i, p: PRODUCTS.find(x => x.id === r.product) || PRODUCTS[i % PRODUCTS.length] || {} }));
+    }
+    function reelPos(i, n) { const h = Math.floor(n / 2); return ((i - _rl.i + n + h) % n) - h; }
+    function reelCardCss(d) {
+      const a = Math.abs(d);
+      return `transform:rotateY(${d * 36}deg) translateZ(calc(var(--rw)*1.6)) scale(${d ? 1 : 1.07});opacity:${a > 2 ? 0 : 1 - a * 0.18};filter:brightness(${1 - a * 0.2});z-index:${10 - a};pointer-events:${a > 2 ? "none" : "auto"}`;
+    }
+
+    function renderReels() {
+      const items = reelItems(), n = items.length;
+      if (!n) return "";
+      if (_rl.i >= n) _rl.i = 0;
+      return `<div class="rl-sec">
+        <div class="section-head"><h2>Most Popular Reels</h2><span class="rl-sub">Swipe • Tap centre reel for sound</span></div>
+        <div class="rl-stage" onpointerdown="reelDown(event)" onpointerup="reelUp(event)" onpointercancel="reelUp(event)">
+          <div class="rl-ring" id="rlRing">${items.map(it => {
+            const d = reelPos(it.i, n);
+            return `<div class="rl-card ${d === 0 ? "c" : ""}" data-i="${it.i}" style="${reelCardCss(d)}" onclick="reelTap(${it.i})">
+              <img class="rl-poster" src="${resolveRealImageSrc(it.p.image)}" onerror="handleImgError(this, '${it.p.image}')" alt="">
+              ${it.youtube
+                ? `<iframe class="rl-yt" data-yt="${reelYid(it.youtube)}" allow="autoplay; encrypted-media" tabindex="-1" onload="if(this.dataset.live==='1')this.classList.add('on')"></iframe>`
+                : `<video src="${String(it.video).replace(/"/g, "%22")}" muted loop playsinline autoplay preload="metadata" onplaying="this.classList.add('on')" onerror="this.remove()"></video>`}
+              <div class="rl-info"><b>${it.title || it.p.shortName || it.p.name || ""}</b><span>${it.views ? "▶ " + it.views + " views" : ""}</span>
+              <button class="rl-shop" onclick="event.stopPropagation();navigate('product','${it.p.id}')">Shop this</button></div></div>`;
+          }).join("")}</div>
+          <div class="rl-floor"></div>
+        </div><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" onload="reelApply()" style="display:none" alt=""></div>`;
+    }
+
+    function reelApply() {
+      const ring = document.getElementById("rlRing"); if (!ring) return;
+      const cards = [...ring.children], n = cards.length;
+      cards.forEach(c => {
+        const i = +c.dataset.i, d = reelPos(i, n), v = c.querySelector("video");
+        c.style.cssText = reelCardCss(d); c.classList.toggle("c", d === 0);
+        reelYT(c, Math.abs(d) <= 1);
+        if (d !== 0) { c.classList.remove("snd"); if (v) v.muted = true; }
+        if (v) { if (Math.abs(d) <= 1) v.play().catch(() => {}); else v.pause(); }
+      });
+    }
+    function reelGo(k) { const n = REELS.length; _rl.i = ((k % n) + n) % n; reelApply(); }
+    function reelDown(e) { _rl.x = e.clientX; _rl.moved = false; }
+    function reelUp(e) {
+      if (_rl.x == null) return;
+      const dx = e.clientX - _rl.x; _rl.x = null;
+      if (Math.abs(dx) > 40) { _rl.moved = true; _rl.pause = Date.now() + 8000; reelGo(_rl.i + (dx < 0 ? 1 : -1)); setTimeout(() => (_rl.moved = false), 80); }
+    }
+    function reelTap(i) {
+      if (_rl.moved) return;
+      _rl.pause = Date.now() + 8000;
+      if (i !== _rl.i) return reelGo(i);
+      const c = document.querySelector(`#rlRing .rl-card[data-i="${i}"]`), v = c && c.querySelector("video");
+      if (c && c.querySelector(".rl-yt")) { c.classList.toggle("snd"); return reelYSound(c, c.classList.contains("snd")); }
+      if (v) { v.muted = !v.muted; c.classList.toggle("snd", !v.muted); if (!v.muted) v.play().catch(() => {}); }
+    }
+    setInterval(() => {
+      const ring = document.getElementById("rlRing"); if (!ring) return;
+      const r = ring.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight || document.hidden) { ring.querySelectorAll("video").forEach(v => v.pause()); [...ring.children].forEach(c => reelYT(c, false)); return; }
+      const cv = ring.querySelector(".rl-card.c video");
+      if (Date.now() < _rl.pause || (cv && !cv.muted) || ring.querySelector(".rl-card.c.snd")) return reelApply();
+      reelGo(_rl.i + 1);
+    }, 3800);
