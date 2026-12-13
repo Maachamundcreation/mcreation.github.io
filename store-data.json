@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-12T20:44:45.891Z",
+  "updatedAt": "2026-12-13T19:59:55.414Z",
   "config": {
     "brandName": "M CREATION",
     "topBanner": "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
@@ -160,6 +160,12 @@
         "As Shown"
       ],
       "description": ""
+    }
+  ],
+  "reels": [
+    {
+      "youtube": "https://youtube.com/shorts/vVt6B3wDxSI?si=ICC7g4GsYw7Urji_",
+      "title": "Learn kurti"
     }
   ]
 }
