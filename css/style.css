@@ -1387,3 +1387,15 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
 
     /* ===== RACK NA LEFT/RIGHT ARROW REMOVE (2026-12-28) ===== */
     .rack-hero .rack-arrow { display: none; }
+
+    /* ===== BADHA DEVICE MA SAME VIEW (2026-12-28): phone/tablet/desktop ===== */
+    .rack-hero { position: relative; padding-bottom: 58px; box-sizing: border-box; }
+    .rack-hero .rack-stage { max-width: 100%; width: 100%; }
+    .rack-hero .marquee-bar {
+      position: absolute;
+      left: 0; right: 0;
+      bottom: 14px;
+      z-index: 12;
+    }
+    .rack-hero .garment-wrap { height: 100%; }
+    .rack-hero .garment-wrap img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: top center; }
