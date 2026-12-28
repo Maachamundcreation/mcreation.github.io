@@ -15,6 +15,7 @@ if (typeof window.render !== "function") window.render = function () {};
       singleItemShipping: 60,
       freeShippingMinItems: 2,
       deliveryDays: "4–7 Business Days",
+      discountCodes: [],
       liveCloudUrl: ""
     };
 
@@ -148,6 +149,7 @@ if (typeof window.render !== "function") window.render = function () {};
     function applyRemoteStorePayload(data) {
       if (!data) return;
       if (data.config) STORE_CONFIG = { ...STORE_CONFIG, ...data.config };
+      if (!Array.isArray(STORE_CONFIG.discountCodes)) STORE_CONFIG.discountCodes = [];
       if (STORE_CONFIG.liveCloudUrl) {
         LIVE_CLOUD_URL = STORE_CONFIG.liveCloudUrl;
         localStorage.setItem("mcc_live_cloud_url", LIVE_CLOUD_URL);

@@ -11,15 +11,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #FAF8F5;
+      --bg: #EDEBDD;
       --surface: #FFFFFF;
-      --surface-soft: #F3EFEA;
-      --ink: #1B1918;
-      --muted: #6B6560;
-      --border: #E5DFD7;
-      --accent: #6E1E32;
-      --accent-dark: #4F1322;
-      --gold: #B08D57;
+      --surface-soft: #EDEBDD;
+      --ink: #1B1717;
+      --muted: #5C5555;
+      --border: #DCD8C8;
+      --accent: #810100;
+      --accent-dark: #630000;
+      --gold: #810100;
       --success: #1E6F50;
       --danger: #B42318;
       --shadow-sm: 0 2px 10px rgba(27, 25, 24, 0.05);
@@ -43,7 +43,7 @@
       position: sticky;
       top: 0;
       z-index: 50;
-      background: rgba(250, 248, 245, 0.96);
+      background: rgba(237, 235, 221, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--border);
     }
@@ -108,7 +108,8 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
-    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .tab-btn.active { background: var(--accent); color: #EDEBDD; border-color: var(--accent); }
+    .tab-btn.active:hover { background: var(--accent-dark); }
 
     .form-group { margin-bottom: 13px; }
     .form-group label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
@@ -173,7 +174,7 @@
       width: 64px;
       height: 82px;
       object-fit: contain;
-      background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #F3EEE6 100%);
+      background: radial-gradient(circle at 50% 40%, #FFFFFF 0%, #EDEBDD 100%);
       border-radius: 9px;
       padding: 4px;
       border: 1px solid var(--border);
@@ -215,6 +216,25 @@
     }
     .toast.show { transform: translateX(-50%) translateY(0); }
 
+    .brand-title { color: var(--ink); }
+    .brand-title::after { content: ""; display: block; height: 2px; margin-top: 2px; background: linear-gradient(90deg, var(--accent), transparent); }
+    .btn-primary { color: #EDEBDD; box-shadow: 0 10px 22px rgba(129,1,0,0.28); transition: background .2s ease; }
+    .card { border-radius: 18px; box-shadow: 0 12px 30px rgba(27,23,23,0.08); }
+    .low-stock-strip { background: #FEF3C7; border: 1px solid #F59E0B; color: #92400E; border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; font-size: 13px; }
+    .low-stock-strip strong { color: #B42318; }
+    .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 14px; }
+    @media (min-width: 640px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 12px; box-shadow: var(--shadow-sm); }
+    .stat-card .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+    .stat-card .stat-value { font-size: 20px; font-weight: 800; color: var(--accent-dark); margin-top: 2px; }
+    .order-row { border: 1px solid var(--border); border-radius: 13px; background: var(--surface); padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+    .size-stock-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .size-stock-grid label { font-size: 11px; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; text-align: center; }
+    .size-stock-grid input { width: 100%; padding: 8px 4px; border: 1px solid var(--border); border-radius: 9px; text-align: center; font-weight: 700; background: var(--bg); color: var(--ink); }
+    .size-summary { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+    .size-summary .low-size { color: #B42318; font-weight: 700; }
+    .code-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .code-pill { background: var(--accent); color: #EDEBDD; font-weight: 800; letter-spacing: .06em; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; }
     pre.code-snippet {
       background: #1B1918;
       color: #F8F6F2;
@@ -233,7 +253,7 @@
     <div class="topbar">
       <div class="topbar-left">
         <div class="eyebrow">Owner Control Panel</div>
-        <div class="brand-title">Maachamundcreation</div>
+        <div class="brand-title">M CREATION</div>
       </div>
       <div class="topbar-actions">
         <a href="./" target="_blank" class="btn-sm">Live Site ↗</a>
@@ -258,6 +278,7 @@
       singleItemShipping: 60,
       freeShippingMinItems: 2,
       deliveryDays: "4–7 Business Days",
+      discountCodes: [],
       aboutText: "M CREATION is dedicated to bringing comfortable, graceful, and thoughtfully detailed Indian ethnic wear directly to your wardrobe. From breathable Mul Chanderi festive sets to everyday Bamboo Cotton and pure cotton kurtis, every piece is handpicked for fabric softness, clean embroidery, and flattering fits across sizes S to XXL."
     };
 
@@ -339,7 +360,8 @@
       savingLive: false,
       loading: false,
       loaded: false,
-      pinHash: ""
+      pinHash: "",
+      orders: (() => { try { const o = JSON.parse(localStorage.getItem("mcc_admin_orders") || "[]"); return Array.isArray(o) ? o : []; } catch (e) { return []; } })()
     };
 
     async function sha256Hex(str) {
@@ -415,6 +437,7 @@
           singleItemShipping: Number(state.settings.singleItemShipping),
           freeShippingMinItems: Number(state.settings.freeShippingMinItems),
           deliveryDays: state.settings.deliveryDays,
+          discountCodes: Array.isArray(state.settings.discountCodes) ? state.settings.discountCodes : [],
           aboutText: state.settings.aboutText,
         },
         products: state.products,
@@ -515,6 +538,7 @@
           if (data.config) { const cfg = { ...data.config }; delete cfg.adminPinHash; state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...cfg }; }
           if (Array.isArray(data.products)) state.products = data.products;
           if (Array.isArray(data.reels)) state.reels = data.reels;
+          if (!Array.isArray(state.settings.discountCodes)) state.settings.discountCodes = [];
           state.loaded = true;
           if (!silent) showToast("Live store thi load thayu ✅");
         } else {
@@ -607,7 +631,10 @@
       const category = document.getElementById("pCategory").value;
       const price = Number(document.getElementById("pPrice").value) || 0;
       const mrp = Number(document.getElementById("pMrp").value) || price;
-      const stock = Math.max(0, Number(document.getElementById("pStock").value) || 0);
+      const sizeStockRaw = ["S","M","L","XL","XXL"].map(k => document.getElementById("ss_" + k)?.value ?? "");
+      const hasSizeStock = sizeStockRaw.some(v => String(v).trim() !== "");
+      const sizeStock = hasSizeStock ? Object.fromEntries(["S","M","L","XL","XXL"].map((k, i) => [k, Math.max(0, Number(sizeStockRaw[i]) || 0)])) : null;
+      const stock = hasSizeStock ? Object.values(sizeStock).reduce((a, b) => a + b, 0) : Math.max(0, Number(document.getElementById("pStock").value) || 0);
       const fabric = document.getElementById("pFabric").value.trim() || "Premium Cotton";
       const setIncludes = document.getElementById("pIncludes").value.trim() || "Kurti Set";
       const image = (state.pendingImagePreview || document.getElementById("pImage").value.trim() || "silk_wine.jpg");
@@ -619,10 +646,10 @@
       const isEdit = Boolean(state.editingId);
       if (isEdit) {
         const idx = state.products.findIndex(x => x.id === state.editingId);
-        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, category, featured, price, mrp, stock, fabric, setIncludes, image, sizes: sizes.length ? sizes : ["M (38)", "L (40)", "XL (42)"], colors: colors.length ? colors : ["As Shown"], description };
+        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, category, featured, price, mrp, stock, sizeStock, fabric, setIncludes, image, sizes: sizes.length ? sizes : ["M (38)", "L (40)", "XL (42)"], colors: colors.length ? colors : ["As Shown"], description };
       } else {
         const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.floor(100 + Math.random() * 900);
-        state.products.push({ id: slug, name, shortName: name.split(" ").slice(0, 3).join(" "), category, featured, price, mrp, stock, image, fabric, setIncludes, sizes: sizes.length ? sizes : ["S (36)", "M (38)", "L (40)", "XL (42)", "XXL (44)"], colors: colors.length ? colors : ["As Shown"], description });
+        state.products.push({ id: slug, name, shortName: name.split(" ").slice(0, 3).join(" "), category, featured, price, mrp, stock, sizeStock, image, fabric, setIncludes, sizes: sizes.length ? sizes : ["S (36)", "M (38)", "L (40)", "XL (42)", "XXL (44)"], colors: colors.length ? colors : ["As Shown"], description });
       }
 
       state.editingId = null;
@@ -648,11 +675,145 @@
     async function handleStockChange(id, newVal) {
       const item = state.products.find(x => x.id === id);
       if (!item) return;
+      if (item.sizeStock) { showToast("Aa product ma size pramane stock chhe — Edit ma jaine badlo"); render(); return; }
       item.stock = Math.max(0, Number(newVal) || 0);
       await publishChangesToLiveWebsite(`Stock updated: ${item.name} (${item.stock})`);
     }
 
     const escA = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+    /* ===== Orders (manual, aa browser ma j save thay che) ===== */
+    function saveAdminOrders() { try { localStorage.setItem("mcc_admin_orders", JSON.stringify(state.orders)); } catch (e) {} }
+    function effectiveStock(p) {
+      if (p && p.sizeStock && typeof p.sizeStock === "object") return ["S","M","L","XL","XXL"].reduce((sum, k) => sum + Math.max(0, Number(p.sizeStock[k]) || 0), 0);
+      return Math.max(0, Number(p?.stock ?? 0));
+    }
+    function addAdminOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById("oName").value.trim();
+      const phone = document.getElementById("oPhone").value.trim();
+      const items = document.getElementById("oItems").value.trim();
+      const amount = Math.max(0, Number(document.getElementById("oAmount").value) || 0);
+      const paymentStatus = document.getElementById("oPayment").value;
+      const deliveryStatus = document.getElementById("oDelivery").value;
+      if (!name || !items) { showToast("Customer nu naam ane product lakho"); return; }
+      const now = new Date();
+      state.orders.unshift({ id: "ORD-" + now.getTime().toString(36).toUpperCase(), date: now.toISOString().slice(0, 10), createdAt: now.toISOString(), name, phone, items, amount, paymentStatus, deliveryStatus });
+      saveAdminOrders(); render();
+      showToast("Order add thai gayo ✅");
+    }
+    function updateAdminOrder(id, field, value) {
+      const o = state.orders.find(x => x.id === id); if (!o) return;
+      o[field] = value; saveAdminOrders(); render();
+    }
+    function deleteAdminOrder(id) {
+      if (!confirm("Aa order kadhi nakhvo?")) return;
+      state.orders = state.orders.filter(x => x.id !== id);
+      saveAdminOrders(); render();
+    }
+    function orderStats() {
+      const today = new Date().toISOString().slice(0, 10);
+      const month = today.slice(0, 7);
+      const paid = state.orders.filter(o => o.paymentStatus === "Paid");
+      const sum = list => list.reduce((s, o) => s + (Number(o.amount) || 0), 0);
+      const todayPaid = paid.filter(o => o.date === today);
+      const monthPaid = paid.filter(o => String(o.date || "").startsWith(month));
+      const pending = state.orders.filter(o => o.paymentStatus === "Pending");
+      return { todayCount: todayPaid.length, todayAmount: sum(todayPaid), monthCount: monthPaid.length, monthAmount: sum(monthPaid), pendingCount: pending.length, pendingAmount: sum(pending) };
+    }
+    function renderOrdersTab() {
+      const st = orderStats();
+      const inr = n => "₹" + Number(n).toLocaleString("en-IN");
+      const payOpts = v => ["Paid", "Pending"].map(x => `<option value="${x}" ${v === x ? "selected" : ""}>${x === "Paid" ? "Paid ✅" : "Pending ⏳"}</option>`).join("");
+      const delOpts = v => ["New", "Packed", "Shipped", "Delivered", "Returned"].map(x => `<option value="${x}" ${v === x ? "selected" : ""}>${x}</option>`).join("");
+      return `
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Aaje na Order (Paid)</div><div class="stat-value">${st.todayCount}</div><div style="font-size:12px; color:var(--muted);">${inr(st.todayAmount)}</div></div>
+          <div class="stat-card"><div class="stat-label">Aa Mahina na Order (Paid)</div><div class="stat-value">${st.monthCount}</div><div style="font-size:12px; color:var(--muted);">${inr(st.monthAmount)}</div></div>
+          <div class="stat-card"><div class="stat-label">Pending Payment</div><div class="stat-value">${inr(st.pendingAmount)}</div><div style="font-size:12px; color:var(--muted);">${st.pendingCount} order baki</div></div>
+          <div class="stat-card"><div class="stat-label">Total Order</div><div class="stat-value">${state.orders.length}</div><div style="font-size:12px; color:var(--muted);">badha maleene</div></div>
+        </div>
+        <div class="card">
+          <h2 style="font-size:26px; margin-bottom:6px;">Order List</h2>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">⚠️ Order <strong>fakt aa browser ma j</strong> save thay che (backend nathi). WhatsApp par aavelo darek order ahi <strong>jaate add</strong> karvo padshe. Bija phone/computer ma aa list dekhase nahi.</p>
+          <form onsubmit="addAdminOrder(event)">
+            <div class="grid-2">
+              <div class="form-group"><label>Customer nu Naam *</label><input required class="form-input" id="oName" placeholder="e.g. Priya Patel" /></div>
+              <div class="form-group"><label>Mobile / WhatsApp Number</label><input class="form-input" id="oPhone" placeholder="9876543210" /></div>
+            </div>
+            <div class="form-group"><label>Product / Items *</label><input required class="form-input" id="oItems" placeholder="e.g. Charvi Wine Set, Size M x1" /></div>
+            <div class="grid-2">
+              <div class="form-group"><label>Rakam / Amount (₹) *</label><input required type="number" min="0" class="form-input" id="oAmount" placeholder="e.g. 899" /></div>
+              <div class="form-group"><label>Payment</label><select class="form-select" id="oPayment"><option value="Paid">Paid ✅</option><option value="Pending">Pending ⏳</option></select></div>
+            </div>
+            <div class="form-group"><label>Delivery Status</label><select class="form-select" id="oDelivery"><option>New</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Returned</option></select></div>
+            <button type="submit" class="btn-primary">+ Order Add Karo</button>
+          </form>
+        </div>
+        ${state.orders.length === 0 ? '<div class="card" style="text-align:center; padding:22px; color:var(--muted); font-size:13px;">Haji koi order nathi. Upar na form thi pelo order add karo.</div>' : state.orders.map(o => `
+          <div class="order-row">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <strong>${escA(o.name)}</strong>
+              <strong style="color:var(--accent-dark);">${inr(o.amount)}</strong>
+            </div>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">${escA(o.items)}${o.phone ? " • " + escA(o.phone) : ""} • ${escA(o.date)} • ${escA(o.id)}</div>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
+              <select class="form-select" style="width:auto; padding:7px 10px; font-size:12.5px;" onchange="updateAdminOrder('${escA(o.id)}', 'paymentStatus', this.value)">${payOpts(o.paymentStatus)}</select>
+              <select class="form-select" style="width:auto; padding:7px 10px; font-size:12.5px;" onchange="updateAdminOrder('${escA(o.id)}', 'deliveryStatus', this.value)">${delOpts(o.deliveryStatus)}</select>
+              <button class="btn-sm danger" onclick="deleteAdminOrder('${escA(o.id)}')">Delete</button>
+            </div>
+          </div>`).join("")}
+      `;
+    }
+
+    /* ===== Discount codes ===== */
+    async function addDiscountCode(e) {
+      e.preventDefault();
+      const code = document.getElementById("dCode").value.trim().toUpperCase().replace(/\s+/g, "");
+      const percent = Math.round(Number(document.getElementById("dPercent").value) || 0);
+      if (!code || percent < 1 || percent > 90) { showToast("Code ane 1–90% vachche discount nakho"); return; }
+      if (!Array.isArray(state.settings.discountCodes)) state.settings.discountCodes = [];
+      if (state.settings.discountCodes.some(c => String(c.code).toUpperCase() === code)) { showToast("Aa code pehlethi chhe"); return; }
+      state.settings.discountCodes.push({ code, percent });
+      await publishChangesToLiveWebsite("Discount code added: " + code);
+    }
+    async function removeDiscountCode(code) {
+      if (!confirm(code + " code kadhi nakhvo?")) return;
+      state.settings.discountCodes = (state.settings.discountCodes || []).filter(c => String(c.code).toUpperCase() !== String(code).toUpperCase());
+      await publishChangesToLiveWebsite("Discount code removed: " + code);
+    }
+
+    /* ===== Backup / Restore ===== */
+    function downloadBackup() {
+      const blob = new Blob([JSON.stringify(buildStorePayload(), null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "mcreation-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      showToast("Backup download thai gayo ✅");
+    }
+    function restoreBackup(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!data || !Array.isArray(data.products)) throw new Error("bad file");
+          if (!confirm("Backup mathi " + data.products.length + " product ane badhi setting paachhi mukvi? Atayar nu data badlai jashe.")) { inputEl.value = ""; return; }
+          if (data.config) { const cfg = { ...data.config }; delete cfg.adminPinHash; state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...cfg }; }
+          state.products = data.products;
+          state.reels = Array.isArray(data.reels) ? data.reels : [];
+          if (!Array.isArray(state.settings.discountCodes)) state.settings.discountCodes = [];
+          render();
+          if (state.token) await publishChangesToLiveWebsite("Backup restored");
+          else showToast("Backup load thai gayo — live karva GitHub token connect karo");
+        } catch (err) { showToast("Aa backup file barabar nathi"); }
+        inputEl.value = "";
+      };
+      reader.readAsText(file);
+    }
     function parseReelLink(raw) {
       let u = raw.trim();
       if (!/^https?:\/\//i.test(u)) return { err: "Link https:// thi shuru thavi joie" };
@@ -770,9 +931,12 @@
 
         ${state.savingLive ? `<div class="card" style="text-align:center; padding:24px;"><strong style="font-size:15px;">Syncing changes to live website...</strong><div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Please wait 1–2 seconds</div></div>` : ''}
 
+        ${(() => { const low = state.products.filter(p => effectiveStock(p) <= 4); return low.length ? `<div class="low-stock-strip">⚠️ <strong>Ochho stock (${low.length} product):</strong> ${low.map(p => escA(p.shortName || p.name) + " — " + effectiveStock(p) + " pcs").join(" • ")}</div>` : ""; })()}
+
         <div class="tabs">
           <button class="tab-btn ${state.tab === 'products' ? 'active' : ''}" onclick="state.tab='products'; state.editingId=null; render();">Products &amp; Stocks (${state.products.length})</button>
           <button class="tab-btn ${state.tab === 'add' ? 'active' : ''}" onclick="startAddProduct()">${editItem ? '✎ Edit Product' : '+ Add Product'}</button>
+          <button class="tab-btn ${state.tab === 'orders' ? 'active' : ''}" onclick="state.tab='orders'; render();">🧾 Orders (${state.orders.length})</button>
           <button class="tab-btn ${state.tab === 'reels' ? 'active' : ''}" onclick="state.tab='reels'; render();">🎬 Reels (${state.reels.length})</button>
           <button class="tab-btn ${state.tab === 'website' ? 'active' : ''}" onclick="state.tab='website'; render();">Edit Full Website</button>
           <button class="tab-btn ${state.tab === 'connect' ? 'active' : ''}" onclick="state.tab='connect'; render();">⚡ Live Sync</button>
@@ -782,7 +946,7 @@
           <div>
             ${state.products.length === 0 ? `<div class="card" style="text-align:center; padding:24px;"><p style="color:var(--muted); margin-bottom:12px;">No products in list. Add a product now.</p><button class="btn-primary" onclick="startAddProduct()">+ Add Product</button></div>` : ''}
             ${state.products.map(p => {
-              const stk = Number(p.stock ?? 0);
+              const stk = effectiveStock(p);
               const imgSrc = resolveAdminImgUrl(p.image);
               return `
                 <div class="prod-row">
@@ -796,8 +960,9 @@
                       <button class="btn-sm" onclick="handleStockChange('${p.id}', ${stk - 1})">−</button>
                       <input type="number" min="0" value="${stk}" onchange="handleStockChange('${p.id}', this.value)" style="width:58px; padding:4px 6px; border:1px solid var(--border); border-radius:7px; text-align:center; font-weight:700; font-size:13px;" />
                       <button class="btn-sm" onclick="handleStockChange('${p.id}', ${stk + 1})">+</button>
-                      <span class="stock-badge ${stk <= 0 ? 'out' : (stk <= 4 ? 'low' : '')}">${stk <= 0 ? 'Out of Stock' : stk + ' pcs'}</span>
+                      <span class="stock-badge ${stk <= 0 ? 'out' : (stk <= 4 ? 'low' : '')}">${stk <= 0 ? 'Out of Stock' : stk + ' pcs'}${stk > 0 && stk <= 4 ? ' ⚠️ Ochho' : ''}</span>
                     </div>
+                    ${p.sizeStock ? `<div class="size-summary">Size stock: ${["S","M","L","XL","XXL"].map(k => { const v = Math.max(0, Number(p.sizeStock[k]) || 0); return v <= 4 ? `<span class="low-size">${k}: ${v} ⚠️</span>` : `${k}: ${v}`; }).join(" • ")}</div>` : ''}
                   </div>
                   <div style="display:flex; flex-direction:column; gap:6px; flex-shrink:0;">
                     <button class="btn-sm" onclick="startEditProduct('${p.id}')">Edit</button>
@@ -828,7 +993,13 @@
               <div class="grid-2">
                 <div class="form-group"><label>Category *</label><select class="form-select" id="pCategory"><option value="kurtis" ${(!editItem || editItem.category === 'kurtis') ? 'selected' : ''}>Kurtis</option><option value="tops" ${(editItem && editItem.category === 'tops') ? 'selected' : ''}>Ladies Tops</option></select></div>
                 <div class="form-group"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="pFeatured" ${(editItem && editItem.featured !== false) ? 'checked' : ''} /> 🏠 Home page na scrolling rack ma batavo</label></div>
-                <div class="form-group"><label>Available Stock (Quantity) *</label><input required type="number" min="0" class="form-input" id="pStock" value="${editItem ? (editItem.stock ?? 10) : 10}" /></div>
+                <div class="form-group"><label>Total Stock (size stock nakho to total aapo-aap thase)</label><input required type="number" min="0" class="form-input" id="pStock" value="${editItem ? (editItem.stock ?? 10) : 10}" /></div>
+              </div>
+              <div class="form-group">
+                <label>Size Pramane Stock (S / M / L / XL / XXL) — khali rakho to total stock j vaprashe</label>
+                <div class="size-stock-grid">
+                  ${["S","M","L","XL","XXL"].map(k => `<div><label>${k}</label><input type="number" min="0" id="ss_${k}" value="${editItem && editItem.sizeStock ? (editItem.sizeStock[k] ?? '') : ''}" placeholder="—" /></div>`).join("")}
+                </div>
               </div>
               <div class="grid-2">
                 <div class="form-group"><label>Selling Price (₹) *</label><input required type="number" min="1" class="form-input" id="pPrice" value="${editItem ? editItem.price : ''}" placeholder="e.g. 799" /></div>
@@ -850,6 +1021,8 @@
             </form>
           </div>
         ` : ''}
+
+        ${state.tab === 'orders' ? renderOrdersTab() : ''}
 
         ${state.tab === 'reels' ? `
           <div class="card">
@@ -879,7 +1052,7 @@
             <h2 style="font-size:26px; margin-bottom:14px;">Edit Full Website Content &amp; Settings</h2>
             <form onsubmit="handleSaveWebsiteSettings(event)">
               <div class="form-group"><label>Brand Name</label><input required class="form-input" id="sBrand" value="${state.settings.brandName}" /></div>
-              <div class="form-group"><label>Top Offer Strip Banner</label><input class="form-input" id="sBanner" value="${state.settings.topBanner}" /></div>
+              <div class="form-group"><label>Offer / Banner (Top Offer Strip)</label><input class="form-input" id="sBanner" value="${state.settings.topBanner}" /></div>
               <div class="grid-2">
                 <div class="form-group"><label>Rack Subtitle</label><input class="form-input" id="sEyebrow" value="${state.settings.rackEyebrow}" /></div>
                 <div class="form-group"><label>Rack Main Heading</label><input class="form-input" id="sHeading" value="${state.settings.rackHeading}" /></div>
@@ -901,6 +1074,27 @@
               <div class="form-group"><label>Change Admin Password (Optional, aa device mate)</label><input type="password" autocomplete="new-password" class="form-input" id="sNewPin" placeholder="Ochhama ochha 8 akshar" /></div>
               <button type="submit" class="btn-primary" ${state.savingLive ? 'disabled' : ''}>Save &amp; Update Live Website</button>
             </form>
+          </div>
+          <div class="card">
+            <h2 style="font-size:26px; margin-bottom:6px;">Discount Code</h2>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Customer checkout ma code nakhse etle etla % discount malse. Jem ke FIRST10 = 10% off.</p>
+            <form onsubmit="addDiscountCode(event)" style="display:grid; gap:10px; margin-bottom:8px;">
+              <div class="grid-2">
+                <div class="form-group" style="margin-bottom:0;"><label>Code</label><input required class="form-input" id="dCode" placeholder="e.g. FIRST10" style="text-transform:uppercase;" /></div>
+                <div class="form-group" style="margin-bottom:0;"><label>Discount %</label><input required type="number" min="1" max="90" class="form-input" id="dPercent" placeholder="e.g. 10" /></div>
+              </div>
+              <button type="submit" class="btn-primary">+ Discount Code Add Karo</button>
+            </form>
+            ${(state.settings.discountCodes || []).length === 0 ? '<p style="font-size:13px; color:var(--muted);">Haji koi discount code nathi.</p>' : (state.settings.discountCodes || []).map(c => `
+              <div class="code-row"><span class="code-pill">${escA(c.code)}</span><strong>${Number(c.percent) || 0}% OFF</strong><span style="flex:1;"></span><button class="btn-sm danger" onclick="removeDiscountCode('${escA(c.code)}')">Remove</button></div>`).join("")}
+          </div>
+          <div class="card">
+            <h2 style="font-size:26px; margin-bottom:6px;">Backup / Restore</h2>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Badha product, reels ane setting (discount code sathe) ni ek copy download kari rakho. Kai bagde to ej file paachhi mukine badhu paachhu aavi jashe.</p>
+            <div style="display:grid; gap:10px;">
+              <button type="button" class="btn-primary" onclick="downloadBackup()">⬇ Backup Download Karo</button>
+              <div class="form-group" style="margin-bottom:0;"><label>Backup file paachhi muko (Restore)</label><input type="file" accept=".json,application/json" class="form-input" onchange="restoreBackup(this)" /></div>
+            </div>
           </div>
         ` : ''}
 

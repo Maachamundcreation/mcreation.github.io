@@ -7,6 +7,14 @@
       render();
     }
 
+    /* Size pramane stock: product.sizeStock hoy to ej size no stock jovo, nahi to total */
+    function sizeStockLimit(p, size) {
+      if (!p || !p.sizeStock || typeof p.sizeStock !== "object") return null;
+      const key = String(size || "").trim().split(" ")[0].toUpperCase();
+      if (!(key in p.sizeStock)) return null;
+      return Math.max(0, Number(p.sizeStock[key]) || 0);
+    }
+
     function addToCart(productId, size, color) {
       const p = PRODUCTS.find(x => x.id === productId);
       if (!p) return;
@@ -15,6 +23,12 @@
       const chosenColor = color || p.colors[0];
       const key = `${productId}__${chosenSize}__${chosenColor}`;
       const existing = state.cart.find(item => item.key === key);
+      const sizeLimit = sizeStockLimit(p, chosenSize);
+      if (sizeLimit !== null) {
+        if (sizeLimit <= 0) { showToast("Aa size no stock puro thai gayo chhe"); return; }
+        const inCartSize = state.cart.filter(i => i.productId === productId && i.size === chosenSize).reduce((s,i) => s + i.qty, 0);
+        if (inCartSize >= sizeLimit) { showToast("Aa size ma fakt " + sizeLimit + " pcs chhe"); return; }
+      }
       const inCart = state.cart.filter(i => i.productId === productId).reduce((s,i) => s + i.qty, 0);
       if (inCart >= Number(p.stock ?? 10)) { showToast("Stock ma fakt " + Number(p.stock ?? 10) + " pcs chhe"); return; }
       if (existing) existing.qty += 1;
@@ -29,6 +43,11 @@
       if (idx === -1) return;
       if (delta > 0) {
         const prod = PRODUCTS.find(p => p.id === state.cart[idx].productId);
+        const sizeLimit = prod ? sizeStockLimit(prod, state.cart[idx].size) : null;
+        if (sizeLimit !== null) {
+          const inCartSize = state.cart.filter(i => i.productId === state.cart[idx].productId && i.size === state.cart[idx].size).reduce((s,i) => s + i.qty, 0);
+          if (inCartSize >= sizeLimit) { showToast(sizeLimit <= 0 ? "Aa size no stock puro thai gayo chhe" : "Aa size ma fakt " + sizeLimit + " pcs chhe"); return; }
+        }
         const inCart = state.cart.filter(i => i.productId === state.cart[idx].productId).reduce((s,i) => s + i.qty, 0);
         if (prod && inCart >= Number(prod.stock ?? 10)) { showToast("Stock ma fakt " + Number(prod.stock ?? 10) + " pcs chhe"); return; }
       }
