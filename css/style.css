@@ -1380,3 +1380,7 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
     .rack-hero .hangers-track { padding-top: 40px; }
     .rack-hero .hanger-slot { margin-right: calc(var(--slot-w) * -0.52) !important; }
     .rack-hero .hanger-slot:last-child { margin-right: 0 !important; }
+
+    /* ===== NICHE NU CARD REMOVE, PRODUCT MOTO (2026-12-28) ===== */
+    .rack-hero #spotlightContainer { display: none; }
+    .rack-hero .garment-wrap img { height: 100%; width: auto; max-width: 100%; object-fit: contain; }
