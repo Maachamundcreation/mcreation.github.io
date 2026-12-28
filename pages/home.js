@@ -271,7 +271,7 @@
       let done = false;
       const go = () => { if (!done) { done = true; show(); } };
       Promise.all(wait).then(go);
-      setTimeout(go, 2500); // internet dhimu hoy to pan atkay nahi
+      setTimeout(go, 6000); // internet dhimu hoy to pan atkay nahi
     }
 
 
