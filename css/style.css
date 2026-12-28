@@ -1013,8 +1013,6 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
 .rl-info b{font-size:13px;font-weight:600;line-height:1.2}.rl-info span{font-size:11px;opacity:.85}
 .rl-shop{display:none;margin-top:5px;align-self:flex-start;padding:5px 12px;border-radius:99px;background:#fff;color:#6e0f22;font-size:11px;font-weight:700}
 .rl-card.c .rl-shop{display:inline-block}
-.rl-card.c::after{content:"🔇";position:absolute;top:8px;right:8px;font-size:12px;background:rgba(0,0,0,.45);border-radius:99px;padding:3px 6px}
-.rl-card.c.snd::after{content:"🔊"}
 .rl-floor{position:absolute;left:12%;right:12%;bottom:4px;height:26px;background:radial-gradient(ellipse at center,rgba(60,30,10,.3),transparent 70%);filter:blur(4px);pointer-events:none}
 @media (prefers-reduced-motion:reduce){.rl-poster{animation:none}}
 .rl-yt{position:absolute;top:0;left:50%;height:100%;width:177.78%;transform:translateX(-50%);border:0;pointer-events:none;opacity:0;transition:opacity .4s}

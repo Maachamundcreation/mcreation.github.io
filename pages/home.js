@@ -326,7 +326,6 @@
           <div class="rl-ring" id="rlRing">${items.map(it => {
             const d = reelPos(it.i, n);
             return `<div class="rl-card ${d === 0 ? "c" : ""}" data-i="${it.i}" style="${reelCardCss(d)}" onclick="reelTap(${it.i})">
-              <img class="rl-poster" src="${resolveRealImageSrc(it.p.image)}" onerror="handleImgError(this, '${it.p.image}')" alt="">
               ${it.youtube
                 ? `<iframe class="rl-yt" data-yt="${reelYid(it.youtube)}" allow="autoplay; encrypted-media" tabindex="-1" onload="if(this.dataset.live==='1')this.classList.add('on')"></iframe>`
                 : `<video src="${String(it.video).replace(/"/g, "%22")}" muted loop playsinline autoplay preload="metadata" onplaying="this.classList.add('on')" onerror="this.remove()"></video>`}
@@ -360,9 +359,7 @@
       if (i !== _rl.i) return reelGo(i);
       const rr = REELS[i];
       if (rr && rr.product && PRODUCTS.some(x => x.id === rr.product)) { navigate('product', rr.product); return; }
-      const c = document.querySelector(`#rlRing .rl-card[data-i="${i}"]`), v = c && c.querySelector("video");
-      if (c && c.querySelector(".rl-yt")) { c.classList.toggle("snd"); return reelYSound(c, c.classList.contains("snd")); }
-      if (v) { v.muted = !v.muted; c.classList.toggle("snd", !v.muted); if (!v.muted) v.play().catch(() => {}); }
+      /* sound hamesha off j rese */
     }
     /* Reel aakhi puri thay pachhi j next reel aave, vachche rotate nahi thay */
     window.addEventListener("message", (e) => {
