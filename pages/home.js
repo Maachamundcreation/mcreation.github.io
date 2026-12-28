@@ -227,11 +227,11 @@
         const off = (center - cx) / spacing;               // -1 = ek slot dabe, +1 = ek slot jamne
         if (Math.abs(off) < bestD) { bestD = Math.abs(off); best = i; }
         const a = Math.min(Math.abs(off), 3);
-        const rot = Math.max(-72, Math.min(72, -off * 62)); // side na kapda fari jay
-        const sc = 1.06 - 0.1 * Math.min(a, 1.5);
+        const rot = Math.max(-28, Math.min(28, -off * 16)); // side na kapda pan seedha ane chokkha dekhay
+        const sc = 1.04 - 0.04 * Math.min(a, 1.5);
         slot.style.transform = `rotateY(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         slot.style.zIndex = String(100 - Math.round(a * 10));
-        slot.style.opacity = String(Math.max(0.45, 1 - 0.2 * a).toFixed(2));
+        slot.style.opacity = String(Math.max(0.82, 1 - 0.07 * a).toFixed(2));
       });
       if (best !== state.activeRackIndex) { state.activeRackIndex = best; updateSpotlightOnly(); }
     }
