@@ -1055,3 +1055,29 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
       .rack-header { display: none; }
       .rack-hero { padding-top: 0; }
     }
+
+    /* ===== GLASS HEADER BADHA SCREEN PAR (PC + mobile): 3-line dabe, M CREATION vachche, cart jamne ===== */
+    header {
+      background:
+        linear-gradient(rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.28)),
+        url("../images/rack-bg.jpg") center top / cover no-repeat;
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.55);
+      box-shadow: 0 8px 24px rgba(27, 25, 24, 0.08);
+    }
+    .nav-bar { position: relative; justify-content: space-between; padding: 0 16px; }
+    .nav-left { flex: 0 0 auto; }
+    .desktop-links { display: none !important; }
+    .brand-logo {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 22px;
+      letter-spacing: 0.12em;
+    }
+    .nav-actions .icon-btn:not(:last-child) { display: none; }
+    .nav-actions .icon-btn, .nav-left .icon-btn { width: 38px; height: 38px; }
+    .rack-header { display: none; }
+    .rack-hero { padding-top: 0; }
+    @media (max-width: 959px) { .brand-logo { font-size: 19px; } }
