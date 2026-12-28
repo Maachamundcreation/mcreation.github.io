@@ -231,7 +231,7 @@
         // ane valeli rod par vachche niche, side ma upar chadhtu jay.
         const rot = Math.max(-80, Math.min(80, -off * 78));
         const sc = 0.98 - 0.05 * Math.min(a, 2);
-        const ty = -18 - Math.min(40, a * a * 13);
+        const ty = -2 - Math.min(40, a * a * 13);
         slot.style.transform = `translateY(${ty.toFixed(1)}px) rotateY(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         slot.style.zIndex = String(100 - Math.round(a * 10));
         slot.style.opacity = String(Math.max(0.9, 1 - 0.04 * a).toFixed(2));
