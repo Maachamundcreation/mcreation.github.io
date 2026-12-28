@@ -1103,3 +1103,8 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
       box-shadow: 0 6px 18px rgba(27, 25, 24, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.7);
     }
     .nav-actions .badge-count { top: -5px; right: -5px; }
+
+    /* ===== HOME BACKGROUND PHOTO HEADER NI PACHAD PAN: upar safed patti nahi ===== */
+    header { position: fixed; top: 0; left: 0; right: 0; }
+    main#appRoot { padding-top: 64px; }
+    .rack-hero { margin-top: -64px; padding-top: 64px; }
