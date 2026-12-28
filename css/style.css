@@ -1384,3 +1384,6 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
     /* ===== NICHE NU CARD REMOVE, PRODUCT MOTO (2026-12-28) ===== */
     .rack-hero #spotlightContainer { display: none; }
     .rack-hero .garment-wrap img { height: 100%; width: auto; max-width: 100%; object-fit: contain; }
+
+    /* ===== RACK NA LEFT/RIGHT ARROW REMOVE (2026-12-28) ===== */
+    .rack-hero .rack-arrow { display: none; }
