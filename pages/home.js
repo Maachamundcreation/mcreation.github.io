@@ -158,10 +158,7 @@
         </section>
 
         <div class="container">
-            <div class="trust-card"><strong>Prepaid UPI</strong><span>Instant WhatsApp slip</span></div>
-            <div class="trust-card"><strong>Easy Exchange</strong><span>Size / wrong item</span></div>
-          </div>
-
+          <div class="section-head"><h2>Reels</h2></div>
           ${renderReels()}
 
           <div class="section-head premium-head">
