@@ -1284,3 +1284,74 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
     }
 
 
+
+    /* ============================================================
+       COLOUR PALETTE (2026-12-28, user approved)
+       #EDEDDD background, #810100 button/offer,
+       #630000 footer/band, #1B1717 lakhan
+       Na game to aa aakho block kadhi nakhvo.
+       ============================================================ */
+    :root {
+      --bg: #EDEDDD;
+      --surface: #FFFFFF;
+      --surface-soft: #EDEDDD;
+      --ink: #1B1717;
+      --muted: #5C5555;
+      --border: #DCD8C8;
+      --accent: #810100;
+      --accent-dark: #630000;
+      --gold: #810100;
+      --gold-light: #EDEDDD;
+      --shadow-md: 0 18px 40px rgba(99, 0, 0, 0.2);
+    }
+    body { background: #EDEDDD; }
+    ::selection { background: #810100; color: #EDEDDD; }
+    .brand-logo { color: #1B1717; }
+    .brand-logo::after { background: linear-gradient(90deg, transparent, #810100, transparent); }
+    .rack-arrow { color: #630000; }
+    .hang-tag { background: #810100 !important; color: #EDEDDD !important; box-shadow: 0 6px 14px rgba(99,0,0,0.35); }
+    .spot-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.95), rgba(237,237,221,0.92));
+      box-shadow: 0 -14px 36px rgba(99,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.95);
+    }
+    .sp-title h3 { color: #1B1717; }
+    .sp-price { color: #630000; }
+    .sp-off { background: #810100; color: #EDEDDD; box-shadow: 0 4px 10px rgba(129,1,0,0.35); }
+    .btn-buy { background: linear-gradient(135deg, #810100, #630000); color: #EDEDDD; box-shadow: 0 12px 24px rgba(99,0,0,0.4); }
+    .btn-bag { border-color: #810100; color: #630000; background: rgba(255,255,255,0.7); }
+    .size-chip.on { background: #810100; border-color: #810100; color: #EDEDDD; }
+    .sp-deal { background: #810100; color: #EDEDDD; }
+    .marquee-bar { background: #810100 !important; }
+    .marquee-inner { color: #EDEDDD !important; }
+    .premium-head h2, .how-order h2, .section-head h2 { color: #630000; }
+    .rack-eyebrow { color: #810100; }
+    .link-subtle { color: #810100; }
+    .trust-card { background: linear-gradient(160deg, #FFFFFF, #EDEDDD); box-shadow: 0 8px 20px rgba(99,0,0,0.08); }
+    .trust-card strong { color: #630000; }
+    .product-card { box-shadow: 0 10px 26px rgba(99,0,0,0.1); }
+    .card-media { background: linear-gradient(180deg, #FFFFFF, #EDEDDD); }
+    .card-title { color: #1B1717; }
+    .card-fabric { color: #810100; }
+    .price-now { color: #630000; }
+    .card-badge { background: #810100; color: #EDEDDD; }
+    .quick-add { background: linear-gradient(135deg, #810100, #630000); color: #EDEDDD; box-shadow: 0 8px 16px rgba(99,0,0,0.35); }
+    .how-step { box-shadow: 0 10px 26px rgba(99,0,0,0.08); }
+    .how-num { background: linear-gradient(135deg, #810100, #630000); color: #EDEDDD; box-shadow: 0 8px 16px rgba(99,0,0,0.35); }
+    .how-step strong { color: #630000; }
+    .promise-band { background: linear-gradient(150deg, #810100, #630000); box-shadow: 0 24px 48px rgba(99,0,0,0.4); }
+    .promise-band::before { border-color: rgba(237,237,221,0.5); }
+    .promise-band h2 { color: #EDEDDD; }
+    .promise-band p { color: rgba(237,237,221,0.9); }
+    .promise-points span { color: #EDEDDD; border-color: rgba(237,237,221,0.55); }
+    .promise-cta { background: #EDEDDD; color: #630000; }
+    .panel-card { box-shadow: 0 12px 30px rgba(99,0,0,0.09); }
+    .menu-drawer { background: linear-gradient(170deg, #FFFFFF, #EDEDDD); box-shadow: 24px 0 60px rgba(99,0,0,0.25); }
+    .menu-list button { color: #1B1717; }
+    .drawer-sheet { box-shadow: 0 -20px 50px rgba(99,0,0,0.25); }
+    .cta-accent, .cta-primary { background: linear-gradient(135deg, #810100, #630000); color: #EDEDDD; box-shadow: 0 12px 24px rgba(99,0,0,0.35); }
+    .badge-count { background: #810100; color: #EDEDDD; }
+    footer { background: #630000 !important; color: #EDEDDD; }
+    footer h3, footer h4 { color: #EDEDDD !important; }
+    footer p, footer .footer-col button { color: rgba(237,237,221,0.8) !important; }
+    footer .footer-col button:hover { color: #FFFFFF !important; }
+    footer .tag-pill { color: #EDEDDD; border-color: rgba(237,237,221,0.5); }
