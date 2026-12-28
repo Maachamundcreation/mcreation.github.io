@@ -1388,3 +1388,14 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
     /* ===== RACK NA LEFT/RIGHT ARROW REMOVE (2026-12-28) ===== */
     .rack-hero .rack-arrow { display: none; }
 
+
+    /* ===== NICHE NI SPACE BADHA DEVICE MA SARKHI (2026-12-28) =====
+       Kurti na niche ane farati line vachche badhe ek sarkhi jagya */
+    .rack-hero { position: relative; padding-bottom: 66px; box-sizing: border-box; }
+    .rack-hero .marquee-bar {
+      position: absolute;
+      left: 0; right: 0;
+      bottom: 12px;
+      z-index: 12;
+    }
+    .rack-hero .hangers-track { padding-bottom: 16px; }
