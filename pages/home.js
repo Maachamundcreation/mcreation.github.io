@@ -158,8 +158,6 @@
         </section>
 
         <div class="container">
-          <div class="trust-grid">
-            <div class="trust-card"><strong>Buy ${STORE_CONFIG.freeShippingMinItems} Free Delivery</strong><span>₹${STORE_CONFIG.singleItemShipping} for 1 • ₹0 on ${STORE_CONFIG.freeShippingMinItems}+</span></div>
             <div class="trust-card"><strong>Prepaid UPI</strong><span>Instant WhatsApp slip</span></div>
             <div class="trust-card"><strong>Easy Exchange</strong><span>Size / wrong item</span></div>
           </div>
@@ -327,7 +325,6 @@
       if (!n) return "";
       if (_rl.i >= n) _rl.i = 0;
       return `<div class="rl-sec">
-        <div class="section-head"><h2>Most Popular Reels</h2><span class="rl-sub">Swipe • Tap centre reel for sound</span></div>
         <div class="rl-stage" onpointerdown="reelDown(event)" onpointerup="reelUp(event)" onpointercancel="reelUp(event)">
           <div class="rl-ring" id="rlRing">${items.map(it => {
             const d = reelPos(it.i, n);
@@ -336,8 +333,7 @@
               ${it.youtube
                 ? `<iframe class="rl-yt" data-yt="${reelYid(it.youtube)}" allow="autoplay; encrypted-media" tabindex="-1" onload="if(this.dataset.live==='1')this.classList.add('on')"></iframe>`
                 : `<video src="${String(it.video).replace(/"/g, "%22")}" muted loop playsinline autoplay preload="metadata" onplaying="this.classList.add('on')" onerror="this.remove()"></video>`}
-              <div class="rl-info"><b>${it.title || it.p.shortName || it.p.name || ""}</b><span>${it.views ? "▶ " + it.views + " views" : ""}</span>
-              <button class="rl-shop" onclick="event.stopPropagation();navigate('product','${it.p.id}')">Shop this</button></div></div>`;
+</div>`;
           }).join("")}</div>
           <div class="rl-floor"></div>
         </div><img src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" onload="reelApply()" style="display:none" alt=""></div>`;
@@ -365,6 +361,8 @@
       if (_rl.moved) return;
       _rl.pause = Date.now() + 8000;
       if (i !== _rl.i) return reelGo(i);
+      const rr = REELS[i];
+      if (rr && rr.product && PRODUCTS.some(x => x.id === rr.product)) { navigate('product', rr.product); return; }
       const c = document.querySelector(`#rlRing .rl-card[data-i="${i}"]`), v = c && c.querySelector("video");
       if (c && c.querySelector(".rl-yt")) { c.classList.toggle("snd"); return reelYSound(c, c.classList.contains("snd")); }
       if (v) { v.muted = !v.muted; c.classList.toggle("snd", !v.muted); if (!v.muted) v.play().catch(() => {}); }
