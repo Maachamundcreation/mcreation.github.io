@@ -916,6 +916,12 @@
       }
 
       const editItem = state.editingId ? state.products.find(x => x.id === state.editingId) : null;
+      const catFilter = state.catFilter || 'all';
+      const catCount = c => state.products.filter(x => (x.category || 'kurtis') === c).length;
+      const visibleProducts = state.products
+        .filter(x => catFilter === 'all' || (x.category || 'kurtis') === catFilter)
+        .slice()
+        .sort((a, b) => ((a.category || 'kurtis') === (b.category || 'kurtis') ? 0 : ((a.category || 'kurtis') === 'kurtis' ? -1 : 1)));
 
       root.innerHTML = `
         <div class="status-box ${state.token ? 'connected' : ''}">
@@ -944,11 +950,19 @@
 
         ${state.tab === 'products' ? `
           <div>
-            ${state.products.length === 0 ? `<div class="card" style="text-align:center; padding:24px;"><p style="color:var(--muted); margin-bottom:12px;">No products in list. Add a product now.</p><button class="btn-primary" onclick="startAddProduct()">+ Add Product</button></div>` : ''}
-            ${state.products.map(p => {
+            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">
+              <button class="tab-btn ${catFilter === 'all' ? 'active' : ''}" onclick="state.catFilter='all'; render();">Badha (${state.products.length})</button>
+              <button class="tab-btn ${catFilter === 'kurtis' ? 'active' : ''}" onclick="state.catFilter='kurtis'; render();">👗 Kurtis (${catCount('kurtis')})</button>
+              <button class="tab-btn ${catFilter === 'tops' ? 'active' : ''}" onclick="state.catFilter='tops'; render();">👚 Ladies Tops (${catCount('tops')})</button>
+            </div>
+            ${visibleProducts.length === 0 ? `<div class="card" style="text-align:center; padding:24px;"><p style="color:var(--muted); margin-bottom:12px;">Aa category ma haji product nathi.</p><button class="btn-primary" onclick="startAddProduct()">+ Add Product</button></div>` : ''}
+            ${visibleProducts.map((p, vi) => {
+              const cat = p.category || 'kurtis';
+              const showHead = catFilter === 'all' && (vi === 0 || (visibleProducts[vi - 1].category || 'kurtis') !== cat);
+              const headHtml = showHead ? `<div style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; color:#630000; margin:${vi === 0 ? '0' : '18px'} 0 10px;">${cat === 'tops' ? '👚 Ladies Tops' : '👗 Kurtis'} <span style="font-size:13px; color:var(--muted); font-family:Inter,sans-serif;">(${catCount(cat)})</span></div>` : '';
               const stk = effectiveStock(p);
               const imgSrc = resolveAdminImgUrl(p.image);
-              return `
+              return headHtml + `
                 <div class="prod-row">
                   <img class="prod-thumb" src="${imgSrc}" onerror="handleAdminImgError(this, '${p.image}')" alt="${p.name}" />
                   <div style="flex:1; min-width:0;">
