@@ -164,11 +164,35 @@
 
           ${renderReels()}
 
-          <div class="section-head">
-            <h2>Our Kurti Collection</h2>
+          <div class="section-head premium-head">
+            <div>
+              <div class="rack-eyebrow">Handpicked For You</div>
+              <h2>Bestselling Kurtis</h2>
+            </div>
             <button class="link-subtle" onclick="navigate('collections')">View All →</button>
           </div>
           <div class="product-grid">${PRODUCTS.map(renderProductCard).join("")}</div>
+
+          <section class="how-order">
+            <div class="rack-eyebrow">Simple &amp; Safe</div>
+            <h2>How To Order</h2>
+            <div class="how-grid">
+              <div class="how-step"><span class="how-num">1</span><strong>Choose Your Kurti</strong><p>Pick your favourite design and size from the rack.</p></div>
+              <div class="how-step"><span class="how-num">2</span><strong>Pay By UPI</strong><p>Secure prepaid payment via GPay, PhonePe or Paytm.</p></div>
+              <div class="how-step"><span class="how-num">3</span><strong>Confirm On WhatsApp</strong><p>Send your order slip and payment screenshot for instant confirmation.</p></div>
+            </div>
+          </section>
+
+          <section class="promise-band">
+            <h2>The M CREATION Promise</h2>
+            <p>Breathable fabrics, honest prices and easy size exchange — every kurti is checked before dispatch, so what you see is what you wear.</p>
+            <div class="promise-points">
+              <span>✓ Quality Checked</span>
+              <span>✓ Buy 2, Free Delivery</span>
+              <span>✓ Easy Size Exchange</span>
+            </div>
+            <button class="cta-accent promise-cta" onclick="navigate('collections')">Shop The Collection</button>
+          </section>
         </div>
       `;
     }
