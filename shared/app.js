@@ -25,5 +25,6 @@
     }
 
 applyStoreBranding();
-render();
+window.addEventListener("hashchange", routeFromHash);
+routeFromHash();
 loadLiveStoreData();

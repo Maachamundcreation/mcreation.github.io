@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Maachamundcreation — Owner Admin Panel</title>
+  <title>M CREATION — Owner Admin Panel</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -245,18 +247,18 @@
 
   <script>
     const DEFAULT_SETTINGS = {
-      brandName: "MAACHAMUNDCREATION",
+      brandName: "M CREATION",
       topBanner: "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
       rackEyebrow: "Curated Ethnic Wardrobe",
       rackHeading: "Ladies Kurtis & Tops Rack",
-      marqueeText: "LADIES KURTIS & TOPS • BUY ANY 2 & GET FREE DELIVERY • PREPAID UPI ONLY • MAACHAMUNDCREATION",
+      marqueeText: "LADIES KURTIS & TOPS • BUY ANY 2 & GET FREE DELIVERY • PREPAID UPI ONLY • M CREATION",
       whatsappNumber: "919999999999",
       upiId: "maachamundcreation@upi",
       supportEmail: "maachamundcreation@gmail.com",
       singleItemShipping: 60,
       freeShippingMinItems: 2,
       deliveryDays: "4–7 Business Days",
-      aboutText: "Maachamundcreation is dedicated to bringing comfortable, graceful, and thoughtfully detailed Indian ethnic wear directly to your wardrobe. From breathable Mul Chanderi festive sets to everyday Bamboo Cotton and pure cotton kurtis, every piece is handpicked for fabric softness, clean embroidery, and flattering fits across sizes S to XXL."
+      aboutText: "M CREATION is dedicated to bringing comfortable, graceful, and thoughtfully detailed Indian ethnic wear directly to your wardrobe. From breathable Mul Chanderi festive sets to everyday Bamboo Cotton and pure cotton kurtis, every piece is handpicked for fabric softness, clean embroidery, and flattering fits across sizes S to XXL."
     };
 
     const INITIAL_PRODUCTS = [
@@ -351,7 +353,7 @@
     function preloadPinHash() {
       pinPreload = fetch(DATA_FILE + "?t=" + Date.now(), { cache: "no-store" })
         .then(r => r.ok ? r.json() : null)
-        .then(d => { if (d && d.config && d.config.adminPinHash) { state.pinHash = d.config.adminPinHash; state.settings.adminPinHash = d.config.adminPinHash; } })
+        .then(d => { /* PIN hash have public store-data.json ma rakhta nathi */ })
         .catch(() => {})
         .then(() => { if (!state.unlocked) render(); });
       return pinPreload;
@@ -414,7 +416,6 @@
           freeShippingMinItems: Number(state.settings.freeShippingMinItems),
           deliveryDays: state.settings.deliveryDays,
           aboutText: state.settings.aboutText,
-          adminPinHash: state.settings.adminPinHash || state.pinHash || ""
         },
         products: state.products,
         reels: state.reels
@@ -511,7 +512,7 @@
           if (res.ok) data = await res.json();
         }
         if (data) {
-          if (data.config) { state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...data.config }; if (data.config.adminPinHash) state.pinHash = data.config.adminPinHash; }
+          if (data.config) { const cfg = { ...data.config }; delete cfg.adminPinHash; state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...cfg }; }
           if (Array.isArray(data.products)) state.products = data.products;
           if (Array.isArray(data.reels)) state.reels = data.reels;
           state.loaded = true;
@@ -558,25 +559,26 @@
       const entered = (document.getElementById("pinField")?.value || "").trim();
       if (pinPreload) await pinPreload;
       let ok = false;
-      if (state.pinHash) {
-        ok = (await sha256Hex(entered)) === state.pinHash;
+      const localHash = localStorage.getItem("mcc_admin_pin_hash") || "";
+      if (localHash) {
+        ok = (await sha256Hex(entered)) === localHash;
+      } else if (entered.length >= 8) {
+        // Pehli vaar aa device par navo admin password set thay chhe.
+        // Asli security GitHub token chhe, je fakt owner na browser ma hoy chhe.
+        localStorage.setItem("mcc_admin_pin_hash", await sha256Hex(entered));
+        localStorage.removeItem("mcc_admin_pin");
+        ok = true;
+        showToast("Navo admin password aa device par set thai gayo");
       } else {
-        const localPin = localStorage.getItem("mcc_admin_pin") || "1234";
-        ok = entered === localPin;
-        if (ok && localStorage.getItem("mcc_admin_pin")) {
-          // junu PIN (fakt aa phone ma hatu) live store ma move karo
-          state.pinHash = await sha256Hex(localPin);
-          state.settings.adminPinHash = state.pinHash;
-          state.migratePin = true;
-        }
+        showToast("Pehli vaar ochhama ochha 8 akshar no navo admin password nakho");
+        return;
       }
       if (ok) {
         state.unlocked = true;
         sessionStorage.setItem("mcc_separate_admin_ok", "1");
         await syncFromLiveStore(true);
-        if (state.migratePin && state.token) { state.migratePin = false; publishChangesToLiveWebsite("Admin PIN synced for all devices"); }
-        render();
-      } else showToast(state.pinHash ? "Wrong PIN" : "Wrong PIN (Default is 1234)");
+          render();
+      } else showToast("Wrong admin password");
     }
 
     function lockPanel() {
@@ -686,12 +688,13 @@
 
     async function handleSaveWebsiteSettings(e) {
       e.preventDefault();
-      state.settings.brandName = document.getElementById("sBrand").value.trim() || "MAACHAMUNDCREATION";
+      state.settings.brandName = document.getElementById("sBrand").value.trim() || "M CREATION";
       state.settings.topBanner = document.getElementById("sBanner").value.trim();
       state.settings.rackEyebrow = document.getElementById("sEyebrow").value.trim();
       state.settings.rackHeading = document.getElementById("sHeading").value.trim();
       state.settings.marqueeText = document.getElementById("sMarquee").value.trim();
       state.settings.whatsappNumber = document.getElementById("sWhatsapp").value.trim().replace(/[^0-9]/g, "");
+      if (state.settings.whatsappNumber.length < 11 || state.settings.whatsappNumber.length > 15 || state.settings.whatsappNumber === "919999999999") { showToast("Sacho WhatsApp number 91 sathe nakho (placeholder number chalshe nahi)"); return; }
       state.settings.upiId = document.getElementById("sUpi").value.trim();
       state.settings.supportEmail = document.getElementById("sEmail").value.trim();
       state.settings.singleItemShipping = Number(document.getElementById("sShip").value) || 0;
@@ -700,9 +703,8 @@
       state.settings.aboutText = document.getElementById("sAbout").value.trim();
       const newPin = document.getElementById("sNewPin").value.trim();
       if (newPin) {
-        if (newPin.length < 4) { showToast("PIN ochama ochi 4 akda no rakho"); return; }
-        state.pinHash = await sha256Hex(newPin);
-        state.settings.adminPinHash = state.pinHash;
+        if (newPin.length < 8) { showToast("Admin password ochhama ochha 8 akshar no rakho"); return; }
+        localStorage.setItem("mcc_admin_pin_hash", await sha256Hex(newPin));
         localStorage.removeItem("mcc_admin_pin");
       }
       await publishChangesToLiveWebsite("Website settings updated");
@@ -718,7 +720,7 @@
         const res = await fetch(`https://api.github.com/repos/${GH_OWNER}/${GH_REPO}`, { headers: ghHeaders() });
         if (!res.ok) throw new Error("bad");
         const info = await res.json();
-        await ghPutFile("admin-token-check.txt", toB64("token ok " + new Date().toISOString()), "Admin token write test");
+        if (!info.permissions || !info.permissions.push) throw new Error("no-write-permission");
         showToast("✅ Connected! Ab badhu live site par save thase");
         state.tab = "products";
         await syncFromLiveStore(true);
@@ -742,9 +744,9 @@
           <div class="card" style="max-width:410px; margin:28px auto; text-align:center;">
             <div class="eyebrow">Private Owner Dashboard</div>
             <h2 style="font-size:30px; margin:4px 0 8px;">Admin Panel Login</h2>
-            <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">Enter your 4-digit PIN to add/remove products, update stock, and edit your live website.${state.pinHash ? '' : '<br/><span style="font-size:11.5px;">(Default PIN: <strong>1234</strong>)</span>'}</p>
+            <p style="font-size:13px; color:var(--muted); margin-bottom:16px;">${localStorage.getItem("mcc_admin_pin_hash") ? "Enter your admin password to add/remove products, update stock, and edit your live website." : "Pehli vaar aa device par ochhama ochha <strong>8 akshar</strong> no navo admin password nakho. Ej password pachhi aa device par vaprashe."}</p>
             <form onsubmit="unlockPanel(event)">
-              <input type="password" inputmode="numeric" id="pinField" class="form-input" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:0.3em; margin-bottom:14px;" required />
+              <input type="password" autocomplete="current-password" id="pinField" class="form-input" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:0.3em; margin-bottom:14px;" required />
               <button type="submit" class="btn-primary">Unlock Admin Panel</button>
             </form>
           </div>
@@ -896,7 +898,7 @@
                 <div class="form-group"><label>Free Delivery Minimum Items</label><input type="number" min="1" class="form-input" id="sFreeMin" value="${state.settings.freeShippingMinItems}" /></div>
               </div>
               <div class="form-group"><label>About Us Story</label><textarea rows="3" class="form-textarea" id="sAbout">${state.settings.aboutText}</textarea></div>
-              <div class="form-group"><label>Change Admin PIN (Optional)</label><input type="password" inputmode="numeric" class="form-input" id="sNewPin" placeholder="Enter new 4-digit PIN" /></div>
+              <div class="form-group"><label>Change Admin Password (Optional, aa device mate)</label><input type="password" autocomplete="new-password" class="form-input" id="sNewPin" placeholder="Ochhama ochha 8 akshar" /></div>
               <button type="submit" class="btn-primary" ${state.savingLive ? 'disabled' : ''}>Save &amp; Update Live Website</button>
             </form>
           </div>
@@ -917,7 +919,7 @@
             <form onsubmit="saveCloudSyncConfig(event)">
               <div class="form-group">
                 <label>GitHub Token *</label>
-                <input required type="password" class="form-input" id="cloudUrlInput" value="${state.token}" placeholder="github_pat_..." />
+                <input required type="password" autocomplete="off" class="form-input" id="cloudUrlInput" value="" placeholder="${state.token ? 'Token connected chhe — badalvo hoy to navo paste karo' : 'github_pat_...'}" />
               </div>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button type="submit" class="btn-primary">Save &amp; Connect</button>

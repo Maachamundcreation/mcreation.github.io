@@ -43,18 +43,18 @@
 
       sheet.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:var(--gold);">${p.fabric}</span>
+          <span style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:var(--gold);">${escapeHtml(p.fabric)}</span>
           <button class="icon-btn" onclick="closeBigModal()" aria-label="Close" style="background:var(--surface-soft);">✕</button>
         </div>
 
         <div id="bigZoomStage" class="zoom-stage ${state.bigModalZoomed ? 'zoomed' : ''}">
           <button class="zoom-nav-btn prev" onclick="event.stopPropagation(); openBigModal(${state.bigModalIndex - 1})" aria-label="Previous">‹</button>
-          <img src="${imgSrc}" onerror="handleImgError(this, '${p.image}')" alt="${p.name}" onclick="toggleBigZoom()" />
+          <img src="${imgSrc}" onerror="handleImgError(this, '${p.image}')" alt="${escapeHtml(p.name)}" onclick="toggleBigZoom()" />
           <button class="zoom-nav-btn next" onclick="event.stopPropagation(); openBigModal(${state.bigModalIndex + 1})" aria-label="Next">›</button>
           <span id="bigZoomHint" class="zoom-pill-hint">${state.bigModalZoomed ? 'Tap to Reset' : 'Tap Image to Zoom'}</span>
         </div>
 
-        <h3 style="font-size:23px; font-weight:700; line-height:1.2;">${p.name}</h3>
+        <h3 style="font-size:23px; font-weight:700; line-height:1.2;">${escapeHtml(p.name)}</h3>
         <div style="display:flex; align-items:center; gap:8px; margin:4px 0 10px; flex-wrap:wrap;">
           <span style="font-size:20px; font-weight:700; color:var(--accent);">₹${p.price}</span>
           <span class="price-mrp">₹${p.mrp}</span>

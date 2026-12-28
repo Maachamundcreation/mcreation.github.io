@@ -9,12 +9,12 @@
           <div class="card-media" onclick="openBigModal(${pIdx})">
             ${stk <= 0 ? `<span class="card-badge out">Out of Stock</span>` : (stk <= 4 ? `<span class="card-badge">Only ${stk} Left</span>` : '')}
             <button class="wish-btn ${isWished ? 'active' : ''}" onclick="event.stopPropagation(); toggleWishlist('${p.id}')" aria-label="Wishlist">${isWished ? '♥' : '♡'}</button>
-            <img src="${imgSrc}" onerror="handleImgError(this, '${p.image}')" alt="${p.name}" loading="lazy" />
+            <img src="${imgSrc}" onerror="handleImgError(this, '${p.image}')" alt="${escapeHtml(p.name)}" loading="lazy" />
           </div>
           <div class="card-body">
             <div>
-              <div class="card-fabric">${p.fabric} • Stock: ${stk}</div>
-              <div class="card-title" onclick="navigate('product', '${p.id}')">${p.name}</div>
+              <div class="card-fabric">${escapeHtml(p.fabric)} • Stock: ${stk}</div>
+              <div class="card-title" onclick="navigate('product', '${p.id}')">${escapeHtml(p.name)}</div>
             </div>
             <div class="card-price-row">
               <div><span class="price-now">₹${p.price}</span><span class="price-mrp">₹${p.mrp}</span></div>

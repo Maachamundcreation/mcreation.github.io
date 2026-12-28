@@ -10,15 +10,15 @@
             <div class="panel-card">
               <h3 style="font-size:22px; margin-bottom:12px;">1. Delivery Address</h3>
               <form id="checkoutForm" onsubmit="submitOrder(event)">
-                <div class="form-group"><label>Full Name *</label><input required class="form-input" id="coName" value="${u.name || ''}" placeholder="Enter your full name" /></div>
+                <div class="form-group"><label>Full Name *</label><input required class="form-input" id="coName" value="${escapeHtml(u.name || '')}" placeholder="Enter your full name" /></div>
                 <div class="grid-2">
-                  <div class="form-group"><label>WhatsApp / Mobile Number *</label><input required type="tel" class="form-input" id="coPhone" value="${u.phone || ''}" placeholder="10-digit mobile number" /></div>
-                  <div class="form-group"><label>Email (Optional)</label><input type="email" class="form-input" id="coEmail" value="${u.email || ''}" placeholder="you@example.com" /></div>
+                  <div class="form-group"><label>WhatsApp / Mobile Number *</label><input required type="tel" class="form-input" id="coPhone" value="${escapeHtml(u.phone || '')}" placeholder="10-digit mobile number" /></div>
+                  <div class="form-group"><label>Email (Optional)</label><input type="email" class="form-input" id="coEmail" value="${escapeHtml(u.email || '')}" placeholder="you@example.com" /></div>
                 </div>
-                <div class="form-group"><label>Complete House / Street / Landmark Address *</label><textarea required rows="2" class="form-textarea" id="coAddress" placeholder="House no, Society, Area, Landmark">${u.address || ''}</textarea></div>
+                <div class="form-group"><label>Complete House / Street / Landmark Address *</label><textarea required rows="2" class="form-textarea" id="coAddress" placeholder="House no, Society, Area, Landmark">${escapeHtml(u.address || '')}</textarea></div>
                 <div class="grid-2">
-                  <div class="form-group"><label>City &amp; State *</label><input required class="form-input" id="coCity" value="${u.city || ''}" placeholder="e.g. Ahmedabad, Gujarat" /></div>
-                  <div class="form-group"><label>Pincode *</label><input required class="form-input" id="coPin" value="${u.pin || ''}" placeholder="6-digit Pincode" /></div>
+                  <div class="form-group"><label>City &amp; State *</label><input required class="form-input" id="coCity" value="${escapeHtml(u.city || '')}" placeholder="e.g. Ahmedabad, Gujarat" /></div>
+                  <div class="form-group"><label>Pincode *</label><input required class="form-input" id="coPin" value="${escapeHtml(u.pin || '')}" placeholder="6-digit Pincode" /></div>
                 </div>
                 <div style="background:#FDF8F0; border:1px solid #E6D5B8; border-radius:12px; padding:14px; margin:14px 0;">
                   <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:0.06em;">2. Prepaid UPI Payment</div>
@@ -55,17 +55,23 @@
       const city = document.getElementById("coCity").value.trim();
       const pin = document.getElementById("coPin").value.trim();
       const utr = document.getElementById("coUtr").value.trim();
+      const phoneDigits = phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
+      if (!/^[6-9]\d{9}$/.test(phoneDigits)) { showToast("Sacho 10 ank no mobile number nakho"); document.getElementById("coPhone").focus(); return; }
+      if (!/^\d{6}$/.test(pin)) { showToast("Sacho 6 ank no pincode nakho"); document.getElementById("coPin").focus(); return; }
+      if (utr && !/^\d{12}$/.test(utr)) { showToast("UTR 12 ank no hovo joie, athva khali rakho"); document.getElementById("coUtr").focus(); return; }
+      if (!whatsappReady()) { showToast("WhatsApp number haji set nathi — order mokli shakase nahi."); return; }
       const { subtotal, shipping, total } = getCartTotals();
-      const orderId = "MCC-" + Math.floor(1000 + Math.random() * 9000);
+      const orderId = "MCC-" + Date.now().toString(36).toUpperCase() + Math.floor(10 + Math.random() * 90);
       const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
+      const itemLines = state.cart.map((it, i) => `${i + 1}. ${it.name} (${it.size}, ${it.color}) x${it.qty} = ₹${it.price * it.qty}`).join("\n");
+      const msg = `*NEW ORDER — ${STORE_CONFIG.brandName.toUpperCase()}*\nOrder ID: *${orderId}*\nDate: ${dateStr}\n\n*Items:*\n${itemLines}\n\nDelivery: ${shipping === 0 ? 'FREE (Buy 2 Offer)' : '₹' + shipping}\n*Total Paid (Prepaid UPI): ₹${total}*\n${utr ? 'UPI Ref/UTR: ' + utr + '\n' : ''}\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}, ${city} - ${pin}`;
+      const waWindow = openWhatsApp(msg);
+      if (!waWindow) { showToast("WhatsApp khulyu nahi — popup allow kari farithi try karo. Cart emaj chhe."); return; }
       state.user = { name, phone, email, address, city, pin };
-      const orderObj = { orderId, date: dateStr, status: "Prepaid Verification Pending", items: [...state.cart], subtotal, shipping, total, customer: state.user, utr };
+      const orderObj = { orderId, date: dateStr, status: "WhatsApp Order — Payment Verification Pending", items: [...state.cart], subtotal, shipping, total, customer: state.user, utr };
       state.orders.unshift(orderObj);
       state.cart = [];
       saveState();
-      const itemLines = orderObj.items.map((it, i) => `${i + 1}. ${it.name} (${it.size}, ${it.color}) x${it.qty} = ₹${it.price * it.qty}`).join("\n");
-      const msg = `*NEW ORDER — ${STORE_CONFIG.brandName.toUpperCase()}*\nOrder ID: *${orderId}*\nDate: ${dateStr}\n\n*Items:*\n${itemLines}\n\nDelivery: ${shipping === 0 ? 'FREE (Buy 2 Offer)' : '₹' + shipping}\n*Total Paid (Prepaid UPI): ₹${total}*\n${utr ? 'UPI Ref/UTR: ' + utr + '\n' : ''}\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}, ${city} - ${pin}`;
-      window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, "_blank");
-      showToast(`Order ${orderId} Created!`);
+      showToast(`Order ${orderId} — WhatsApp ma Send dabavvanu bhulta nahi!`);
       navigate("tracking");
     }

@@ -12,19 +12,19 @@
           <button onclick="navigate('home')" style="font-size:13px; color:var(--muted); margin-bottom:14px; font-weight:500;">← Back to Hanger Rack</button>
           <div class="pdp-wrap">
             <div class="pdp-image-box" onclick="openBigModal(${pIdx >= 0 ? pIdx : 0})">
-              <img src="${resolveRealImageSrc(p.image)}" onerror="handleImgError(this, '${p.image}')" alt="${p.name}" />
+              <img src="${resolveRealImageSrc(p.image)}" onerror="handleImgError(this, '${p.image}')" alt="${escapeHtml(p.name)}" />
               <span class="zoom-pill-hint">Tap Image to Enlarge</span>
             </div>
             <div>
-              <div class="card-fabric">${p.fabric}</div>
-              <h1 style="font-size:30px; line-height:1.15; margin:4px 0 10px;">${p.name}</h1>
+              <div class="card-fabric">${escapeHtml(p.fabric)}</div>
+              <h1 style="font-size:30px; line-height:1.15; margin:4px 0 10px;">${escapeHtml(p.name)}</h1>
               <div style="display:flex; align-items:center; gap:10px; margin-bottom:14px; flex-wrap:wrap;">
                 <span style="font-size:24px; font-weight:700; color:var(--accent);">₹${p.price}</span>
                 <span style="font-size:15px; color:var(--muted); text-decoration:line-through;">₹${p.mrp}</span>
                 <span class="stock-pill ${stk <= 0 ? 'out' : (stk <= 4 ? 'low' : '')}">${stk <= 0 ? 'Out of Stock' : `Available Stock: ${stk} pcs`}</span>
               </div>
-              <p style="font-size:13.5px; color:var(--muted); margin-bottom:16px;">${p.description}</p>
-              <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:12.5px; margin-bottom:16px;"><strong>Set Includes:</strong> ${p.setIncludes}</div>
+              <p style="font-size:13.5px; color:var(--muted); margin-bottom:16px;">${escapeHtml(p.description)}</p>
+              <div style="background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:12.5px; margin-bottom:16px;"><strong>Set Includes:</strong> ${escapeHtml(p.setIncludes)}</div>
               <div style="margin-bottom:14px;">
                 <div style="font-size:12px; font-weight:600; color:var(--muted); margin-bottom:7px;">Available Colour(s):</div>
                 <div style="display:flex; flex-wrap:wrap; gap:7px;">

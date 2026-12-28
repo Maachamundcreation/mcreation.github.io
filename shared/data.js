@@ -4,11 +4,11 @@ if (typeof window.render !== "function") window.render = function () {};
     let LIVE_CLOUD_URL = localStorage.getItem("mcc_live_cloud_url") || "";
 
     let STORE_CONFIG = {
-      brandName: "Maachamundcreation",
+      brandName: "M CREATION",
       topBanner: "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
       rackEyebrow: "Curated Ethnic Wardrobe",
       rackHeading: "Ladies Kurtis & Tops Rack",
-      marqueeText: "LADIES KURTIS & TOPS • BUY ANY 2 & GET FREE DELIVERY • PREPAID UPI ONLY • MAACHAMUNDCREATION",
+      marqueeText: "LADIES KURTIS & TOPS • BUY ANY 2 & GET FREE DELIVERY • PREPAID UPI ONLY • M CREATION",
       whatsappNumber: "919999999999",
       upiId: "maachamundcreation@upi",
       supportEmail: "maachamundcreation@gmail.com",
@@ -17,6 +17,16 @@ if (typeof window.render !== "function") window.render = function () {};
       deliveryDays: "4–7 Business Days",
       liveCloudUrl: ""
     };
+
+    function escapeHtml(v) { return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+    function whatsappReady() {
+      const n = String(STORE_CONFIG.whatsappNumber || "").replace(/\D/g, "");
+      return n.length >= 11 && n.length <= 15 && n !== "919999999999" && !/^(\d)\1{9}$/.test(n.slice(-10));
+    }
+    function openWhatsApp(text) {
+      if (!whatsappReady()) { showToast("WhatsApp number haji set nathi — order mokli shakase nahi."); return null; }
+      return window.open("https://wa.me/" + String(STORE_CONFIG.whatsappNumber).replace(/\D/g, "") + "?text=" + encodeURIComponent(text), "_blank");
+    }
 
     let REELS = [];   /* admin panel ma "Reels" tab thi aave che (store-data.json) */
 
@@ -146,7 +156,7 @@ if (typeof window.render !== "function") window.render = function () {};
       if (Array.isArray(data.products)) {
         PRODUCTS = data.products;
         state.activeRackIndex = 0;
-        if (PRODUCTS.length > 0) state.selectedProductId = PRODUCTS[0].id;
+        if (PRODUCTS.length > 0 && !PRODUCTS.some(p => p.id === state.selectedProductId)) state.selectedProductId = PRODUCTS[0].id;
       }
       applyStoreBranding();
       render();

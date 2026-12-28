@@ -19,5 +19,5 @@
 
     function trackOnWhatsapp() {
       const id = (document.getElementById("trackInput")?.value || "").trim() || "my recent order";
-      window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent('Hi ' + STORE_CONFIG.brandName + '! Please share the live tracking status for Order ID: ' + id)}`, "_blank");
+      openWhatsApp("Hi " + STORE_CONFIG.brandName + "! Please share the live tracking status for Order ID: " + id);
     }

@@ -18,7 +18,7 @@
                 <div><strong>Email:</strong> ${STORE_CONFIG.supportEmail}</div>
                 <div><strong>Support Hours:</strong> Mon – Sat, 10:00 AM – 7:00 PM IST</div>
               </div>
-              <a href="https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent('Hi ' + STORE_CONFIG.brandName + '! I have a query.')}" target="_blank" class="cta-accent">Chat on WhatsApp</a>
+              <button type="button" onclick="openWhatsApp('Hi ' + STORE_CONFIG.brandName + '! I have a query.')" class="cta-accent">Chat on WhatsApp</button>
             </div>
             <div class="panel-card">
               <h2 style="font-size:28px; margin-bottom:10px;">Frequently Asked Questions</h2>

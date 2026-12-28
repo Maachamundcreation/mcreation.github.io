@@ -43,15 +43,26 @@
     }
 
     function navigate(route, param) {
-      state.route = route;
-      if (route === "product" && param) {
+      const target = "#/" + route + (route === "product" && param ? "/" + encodeURIComponent(param) : "");
+      if (location.hash === target) { applyRoute(route, param); }
+      else location.hash = target; // hashchange handler render karshe, back button pan chalshe
+    }
+
+    function applyRoute(route, param) {
+      const routes = ["home","collections","kurtis","tops","product","search","wishlist","checkout","account","tracking","about","contact","shipping","returns","privacy"];
+      state.route = routes.includes(route) ? route : "home";
+      if (state.route === "product" && param) {
         state.selectedProductId = param;
         const p = PRODUCTS.find(x => x.id === param) || PRODUCTS[0];
-        state.selectedSize = p.sizes[1] || p.sizes[0];
-        state.selectedColor = p.colors[0];
+        if (p) { state.selectedSize = p.sizes[1] || p.sizes[0]; state.selectedColor = p.colors[0]; }
       }
       window.scrollTo({ top: 0, behavior: "smooth" });
       render();
+    }
+
+    function routeFromHash() {
+      const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+      applyRoute(parts[0] || "home", parts[1] ? decodeURIComponent(parts[1]) : undefined);
     }
 
     function toggleMenu(open) {

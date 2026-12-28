@@ -78,7 +78,7 @@
           <div class="sp-grab"></div>
           <div class="sp-top">
             <div class="sp-title" onclick="openBigModal(${gIdx})">
-              <h3>${p.name}</h3>
+              <h3>${escapeHtml(p.name)}</h3>
               <div class="sp-fabric">${p.fabric || ''}${p.setIncludes ? ' • ' + p.setIncludes : ''}</div>
             </div>
             ${off ? `<div class="sp-off"><b>${off}%</b><span>OFF</span></div>` : ''}
@@ -136,7 +136,7 @@
               ${R.map((p, idx) => `
                 <div id="rack-slot-${idx}" class="hanger-slot ${idx === state.activeRackIndex ? 'active' : ''}" onclick="rackTap(${idx}, ${PRODUCTS.findIndex(x => x.id === p.id)})">
                   <div class="garment-wrap">
-                    <img src="${resolveRealImageSrc(p.image)}" onerror="handleImgError(this, '${p.image}')" alt="${p.name}" />
+                    <img src="${resolveRealImageSrc(p.image)}" onerror="handleImgError(this, '${p.image}')" alt="${escapeHtml(p.name)}" />
                     ${rackTagHTML(p)}
                     ${Number(p.stock ?? 10) <= 0 ? `<span class="sold-out-ribbon">Out of Stock</span>` : ''}
                   </div>
