@@ -894,6 +894,8 @@
       if (r.err) { showToast(r.err); return; }
       const pid = document.getElementById("rlProduct").value, t = document.getElementById("rlTitle").value.trim(), v = document.getElementById("rlViews").value.trim();
       if (!pid) { showToast("Pehla aa reel jode product select karo"); return; }
+      const ytId = r.youtube ? (r.youtube.match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/) || [])[1] : null;
+      if (ytId && state.reels.some(x => x.youtube && x.youtube.includes(ytId))) { showToast("Aa video already reels ma chhe, biji alag link nakho"); return; }
       if (pid) r.product = pid; if (t) r.title = t; if (v) r.views = v;
       state.reels.push(r);
       await publishChangesToLiveWebsite("Reel added");
