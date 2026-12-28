@@ -125,6 +125,8 @@
             <div class="rack-hint">Tap any kurti on the hanger to view big &amp; zoom</div>
           </div>
 
+          <div class="new-arrivals">NEW ARRIVALS</div>
+
           <div class="rack-stage">
             <div class="rod-cap-left"></div>
             <div class="steel-rod"></div>
@@ -136,6 +138,7 @@
               ${R.map((p, idx) => `
                 <div id="rack-slot-${idx}" class="hanger-slot ${idx === state.activeRackIndex ? 'active' : ''}" onclick="rackTap(${idx}, ${PRODUCTS.findIndex(x => x.id === p.id)})">
                   <div class="garment-wrap">
+                    <span class="hanger-hook"></span>
                     <img src="${resolveRealImageSrc(p.image)}" onerror="handleImgError(this, '${p.image}')" alt="${escapeHtml(p.name)}" />
                     ${rackTagHTML(p)}
                     ${Number(p.stock ?? 10) <= 0 ? `<span class="sold-out-ribbon">Out of Stock</span>` : ''}

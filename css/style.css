@@ -1403,3 +1403,41 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
 /* PRODUCT FULL DEKHAY (2026-12-28): niche palazzo kapay nahi, badhu alkhu dekhay */
 .rack-hero .garment-wrap { height: calc(100% - 96px); }
 .rack-hero .garment-wrap img { max-height: 100%; }
+
+/* HANGER HOOK ROD PAR (2026-12-28): darek product no hook rod par latkelo dekhay */
+.rack-hero .garment-wrap { position: relative; }
+.rack-hero .hanger-hook {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 18px;
+  height: 28px;
+  border: 3px solid #7d838c;
+  border-bottom: none;
+  border-radius: 50% 50% 0 0;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* NEW ARRIVALS (2026-12-28): text ni andar light band far ti rese */
+.rack-hero .new-arrivals {
+  position: relative;
+  z-index: 5;
+  text-align: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(20px, 4.5vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.35em;
+  margin: 2px 0 -6px;
+  background: linear-gradient(100deg, #630000 35%, #e7cf9f 50%, #630000 65%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: newArrivalsShine 2.6s linear infinite;
+}
+@keyframes newArrivalsShine {
+  0% { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
