@@ -495,6 +495,32 @@
     }
 
     let publishRunning = false, publishAgain = false, lastLabel = "";
+
+    /* SAVE PELA LIVE MERGE: juni admin page thi save karo to pan new reels/products jata na rahe */
+    async function mergeLiveBeforePublish() {
+      try {
+        const f = await ghGetFile(DATA_FILE);
+        if (!f || !f.content) return;
+        const live = JSON.parse(fromB64(f.content));
+        if (!live || (live.updatedAt && live.updatedAt === state.liveUpdatedAt)) return;
+        // reels: live ma hoy e badhi rakho, local ni new pan umero
+        if (Array.isArray(live.reels)) {
+          const key = r => (r.youtube || r.video || "") + "|" + (r.product || "");
+          const have = new Set(state.reels.map(key));
+          live.reels.forEach(r => { if (!have.has(key(r))) state.reels.push(r); });
+        }
+        // products: live ma j hoy e rakho; photo live ni navi hoy to e j rakho
+        if (Array.isArray(live.products)) {
+          live.products.forEach(lp => {
+            const mine = state.products.find(x => x.id === lp.id);
+            if (!mine) state.products.push(lp);
+            else if (lp.image && mine.image !== lp.image && /-v\d+\.webp$/.test(lp.image)) mine.image = lp.image;
+          });
+        }
+        state.liveUpdatedAt = live.updatedAt || state.liveUpdatedAt;
+      } catch (e) { /* merge na thay to save emaj aagad vadhe */ }
+    }
+
     async function publishChangesToLiveWebsite(actionLabel = "Update store via Admin Panel") {
       lastLabel = actionLabel;
       if (!state.token) {
@@ -509,6 +535,7 @@
         state.savingLive = true; render();
         try {
           await uploadPendingImages();
+          await mergeLiveBeforePublish();
           const json = JSON.stringify(buildStorePayload(), null, 2);
           await ghPutFile(DATA_FILE, toB64(json), "Admin: " + lastLabel);
           showToast("✅ " + lastLabel + " — live site ma 1 minute ma dekhase");
@@ -538,6 +565,7 @@
           if (data.config) { const cfg = { ...data.config }; delete cfg.adminPinHash; state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...cfg }; }
           if (Array.isArray(data.products)) state.products = data.products;
           if (Array.isArray(data.reels)) state.reels = data.reels;
+          state.liveUpdatedAt = data.updatedAt || "";
           if (!Array.isArray(state.settings.discountCodes)) state.settings.discountCodes = [];
           state.loaded = true;
           if (!silent) showToast("Live store thi load thayu ✅");
