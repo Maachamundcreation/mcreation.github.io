@@ -1285,3 +1285,83 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
 
 
 
+
+    /* ============================================================
+       COLOUR PALETTE 2 (2026-12-28, user vars)
+       --bg-main #EDEBDD Cotton, --text-dark #1B1717 Noir Black
+       --btn-primary #810100 Cherry Red, --btn-hover #630000 Maroon
+       Na game to aa aakho block kadhi nakhvo.
+       ============================================================ */
+    :root {
+      --bg-main: #EDEBDD;
+      --text-dark: #1B1717;
+      --btn-primary: #810100;
+      --btn-hover: #630000;
+      --bg: #EDEBDD;
+      --surface: #FFFFFF;
+      --surface-soft: #EDEBDD;
+      --ink: #1B1717;
+      --muted: #5C5555;
+      --border: #DCD8C8;
+      --accent: #810100;
+      --accent-dark: #630000;
+      --gold: #810100;
+      --gold-light: #EDEBDD;
+      --shadow-md: 0 18px 40px rgba(27, 23, 23, 0.18);
+    }
+    body { background: #EDEBDD; color: #1B1717; }
+    ::selection { background: #810100; color: #EDEBDD; }
+    .brand-logo { color: #1B1717; }
+    .brand-logo::after { background: linear-gradient(90deg, transparent, #810100, transparent); }
+    .rack-arrow { color: #1B1717; }
+    .hang-tag { background: #810100 !important; color: #EDEBDD !important; box-shadow: 0 6px 14px rgba(99,0,0,0.35); }
+    .spot-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.95), rgba(237,235,221,0.92));
+      box-shadow: 0 -14px 36px rgba(27,23,23,0.18), inset 0 1px 0 rgba(255,255,255,0.95);
+    }
+    .sp-title h3 { color: #1B1717; }
+    .sp-price { color: #1B1717; }
+    .sp-off { background: #810100; color: #EDEBDD; }
+    .btn-buy { background: #810100; color: #EDEBDD; box-shadow: 0 12px 24px rgba(129,1,0,0.35); transition: background .2s ease, transform .2s ease; }
+    .btn-buy:hover, .btn-buy:active { background: #630000; }
+    .btn-bag { border-color: #810100; color: #810100; background: rgba(255,255,255,0.7); transition: all .2s ease; }
+    .btn-bag:hover, .btn-bag:active { background: #630000; border-color: #630000; color: #EDEBDD; }
+    .size-chip.on { background: #810100; border-color: #810100; color: #EDEBDD; }
+    .sp-deal { background: #810100; color: #EDEBDD; }
+    .marquee-bar { background: #1B1717 !important; }
+    .marquee-inner { color: #EDEBDD !important; }
+    .premium-head h2, .how-order h2, .section-head h2 { color: #1B1717; }
+    .rack-eyebrow { color: #810100; }
+    .link-subtle { color: #810100; }
+    .trust-card { background: linear-gradient(160deg, #FFFFFF, #EDEBDD); box-shadow: 0 8px 20px rgba(27,23,23,0.07); }
+    .trust-card strong { color: #1B1717; }
+    .product-card { box-shadow: 0 10px 26px rgba(27,23,23,0.09); }
+    .card-media { background: linear-gradient(180deg, #FFFFFF, #EDEBDD); }
+    .card-title { color: #1B1717; }
+    .card-fabric { color: #810100; }
+    .price-now { color: #1B1717; }
+    .card-badge { background: #810100; color: #EDEBDD; }
+    .quick-add { background: #810100; color: #EDEBDD; box-shadow: 0 8px 16px rgba(129,1,0,0.3); transition: background .2s ease; }
+    .quick-add:hover, .quick-add:active { background: #630000; }
+    .how-step { box-shadow: 0 10px 26px rgba(27,23,23,0.07); }
+    .how-num { background: #810100; color: #EDEBDD; box-shadow: 0 8px 16px rgba(129,1,0,0.3); }
+    .how-step strong { color: #1B1717; }
+    .promise-band { background: linear-gradient(150deg, #1B1717, #630000); box-shadow: 0 24px 48px rgba(27,23,23,0.35); }
+    .promise-band::before { border-color: rgba(237,235,221,0.45); }
+    .promise-band h2 { color: #EDEBDD; }
+    .promise-band p { color: rgba(237,235,221,0.88); }
+    .promise-points span { color: #EDEBDD; border-color: rgba(237,235,221,0.5); }
+    .promise-cta { background: #810100; color: #EDEBDD; transition: background .2s ease; }
+    .promise-cta:hover, .promise-cta:active { background: #630000; }
+    .panel-card { box-shadow: 0 12px 30px rgba(27,23,23,0.08); }
+    .menu-drawer { background: linear-gradient(170deg, #FFFFFF, #EDEBDD); box-shadow: 24px 0 60px rgba(27,23,23,0.22); }
+    .menu-list button { color: #1B1717; }
+    .drawer-sheet { box-shadow: 0 -20px 50px rgba(27,23,23,0.22); }
+    .cta-accent, .cta-primary { background: #810100; color: #EDEBDD; box-shadow: 0 12px 24px rgba(129,1,0,0.32); transition: background .2s ease; }
+    .cta-accent:hover, .cta-primary:hover, .cta-accent:active, .cta-primary:active { background: #630000; }
+    .badge-count { background: #810100; color: #EDEBDD; }
+    footer { background: #1B1717 !important; color: #EDEBDD; }
+    footer h3, footer h4 { color: #EDEBDD !important; }
+    footer p, footer .footer-col button { color: rgba(237,235,221,0.78) !important; }
+    footer .footer-col button:hover { color: #FFFFFF !important; }
+    footer .tag-pill { color: #EDEBDD; border-color: rgba(237,235,221,0.45); }
