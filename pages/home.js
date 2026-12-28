@@ -303,7 +303,7 @@
     function reelYid(x) { const m = String(x).match(/(?:shorts\/|v=|youtu\.be\/|embed\/)([\w-]{11})/); return m ? m[1] : String(x); }
     function reelYT(c, on) {
       const f = c.querySelector(".rl-yt"); if (!f) return;
-      if (on && f.dataset.live !== "1") { f.dataset.live = "1"; const id = f.dataset.yt; f.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1`; }
+      if (on && f.dataset.live !== "1") { f.dataset.live = "1"; const id = f.dataset.yt; f.src = `https://www.youtube.com/embed/${id}?autoplay=1&mute=1&controls=0&playsinline=1&modestbranding=1&rel=0&enablejsapi=1`; }
       else if (!on && f.dataset.live === "1") { f.dataset.live = "0"; f.classList.remove("on"); f.src = "about:blank"; }
     }
     function reelYSound(c, on) { const f = c.querySelector(".rl-yt"); if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: "command", func: on ? "unMute" : "mute", args: [] }), "*"); }
@@ -364,11 +364,20 @@
       if (c && c.querySelector(".rl-yt")) { c.classList.toggle("snd"); return reelYSound(c, c.classList.contains("snd")); }
       if (v) { v.muted = !v.muted; c.classList.toggle("snd", !v.muted); if (!v.muted) v.play().catch(() => {}); }
     }
+    /* Reel aakhi puri thay pachhi j next reel aave, vachche rotate nahi thay */
+    window.addEventListener("message", (e) => {
+      try {
+        const d = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+        if (d && d.event === "onStateChange" && d.info === 0) reelGo(_rl.i + 1);
+      } catch (err) {}
+    });
     setInterval(() => {
       const ring = document.getElementById("rlRing"); if (!ring) return;
       const r = ring.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight || document.hidden) { ring.querySelectorAll("video").forEach(v => v.pause()); [...ring.children].forEach(c => reelYT(c, false)); return; }
+      reelApply();
       const cv = ring.querySelector(".rl-card.c video");
-      if (Date.now() < _rl.pause || (cv && !cv.muted) || ring.querySelector(".rl-card.c.snd")) return reelApply();
-      reelGo(_rl.i + 1);
-    }, 3800);
+      if (cv && cv.duration && cv.currentTime >= cv.duration - 0.3) reelGo(_rl.i + 1);
+      const f = ring.querySelector(".rl-card.c .rl-yt");
+      if (f && f.contentWindow && f.dataset.live === "1") f.contentWindow.postMessage(JSON.stringify({ event: "listening", id: "rl" }), "*");
+    }, 1000);

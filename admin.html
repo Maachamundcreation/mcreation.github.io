@@ -507,7 +507,8 @@
         if (Array.isArray(live.reels)) {
           const key = r => (r.youtube || r.video || "") + "|" + (r.product || "");
           const have = new Set(state.reels.map(key));
-          live.reels.forEach(r => { if (!have.has(key(r))) state.reels.push(r); });
+          const goneKeys = new Set(state.deletedReels || []);
+          live.reels.forEach(r => { if (!have.has(key(r)) && !goneKeys.has(key(r))) state.reels.push(r); });
         }
         // products: live ma j hoy e rakho; photo live ni navi hoy to e j rakho
         if (Array.isArray(live.products)) {
@@ -902,6 +903,9 @@
     }
     async function removeReel(i) {
       if (!confirm("Aa reel kadhi nakhvi?")) return;
+      const gone = state.reels[i];
+      state.deletedReels = state.deletedReels || [];
+      if (gone) state.deletedReels.push((gone.youtube || gone.video || "") + "|" + (gone.product || ""));
       state.reels.splice(i, 1);
       await publishChangesToLiveWebsite("Reel removed");
     }
