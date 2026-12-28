@@ -1404,21 +1404,6 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
 .rack-hero .garment-wrap { height: calc(100% - 96px); }
 .rack-hero .garment-wrap img { max-height: 100%; }
 
-/* HANGER HOOK ROD PAR (2026-12-28): darek product no hook rod par latkelo dekhay */
-.rack-hero .garment-wrap { position: relative; }
-.rack-hero .hanger-hook {
-  position: absolute;
-  top: -26px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 18px;
-  height: 28px;
-  border: 3px solid #7d838c;
-  border-bottom: none;
-  border-radius: 50% 50% 0 0;
-  z-index: 6;
-  pointer-events: none;
-}
 
 /* NEW ARRIVALS (2026-12-28): text ni andar light band far ti rese */
 .rack-hero .new-arrivals {
