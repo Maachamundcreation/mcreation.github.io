@@ -285,7 +285,7 @@
       if (!t) return;
       // kapda ni width = available height pramane, jethi kurti hamesha poori jagya bhare (upar-neeche khali na rahe)
       const availH = t.clientHeight - 12;
-      let w = Math.round(availH * 0.66);
+      let w = Math.round(availH * 0.55);
       w = Math.max(200, Math.min(w, 470, Math.round(t.clientWidth * 0.9)));
       const old = parseInt(h.style.getPropertyValue("--slot-w")) || 0;
       if (Math.abs(old - w) >= 2) {
