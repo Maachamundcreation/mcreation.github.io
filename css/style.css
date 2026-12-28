@@ -1401,4 +1401,5 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
     .rack-hero .hangers-track { padding-bottom: 16px; }
 
 /* PRODUCT FULL DEKHAY (2026-12-28): niche palazzo kapay nahi, badhu alkhu dekhay */
-.rack-hero .garment-wrap { height: 84%; }
+.rack-hero .garment-wrap { height: calc(100% - 96px); }
+.rack-hero .garment-wrap img { max-height: 100%; }
