@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T19:38:44.012Z",
+  "updatedAt": "2026-12-28T19:39:00.168Z",
   "config": {
     "brandName": "M CREATION",
     "topBanner": "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
@@ -149,6 +149,10 @@
     {
       "youtube": "https://youtube.com/shorts/vVt6B3wDxSI?si=ICC7g4GsYw7Urji_",
       "title": "Learn kurti"
+    },
+    {
+      "youtube": "https://youtube.com/shorts/90HCz7B8dCM?si=uCNmdcZC1ff6KGXs",
+      "product": "purvi-rust-set"
     }
   ]
 }
