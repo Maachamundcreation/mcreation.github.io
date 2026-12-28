@@ -1282,3 +1282,71 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
       background: rgba(255,255,255,0.08); color: #F3D9A4;
       border: 1px solid rgba(231,207,159,0.45);
     }
+
+    /* ============================================================
+       COLOUR TEST (2026-12-28): #000000 + #ECD385 + #E9E9E9
+       Na game to aa aakho block kadhi nakhvo, jun u aavi jashe.
+       ============================================================ */
+    :root {
+      --bg: #E9E9E9;
+      --surface: #FFFFFF;
+      --surface-soft: #E9E9E9;
+      --ink: #000000;
+      --muted: #555555;
+      --border: #D5D5D5;
+      --accent: #000000;
+      --accent-dark: #000000;
+      --gold: #ECD385;
+      --gold-light: #ECD385;
+      --shadow-md: 0 18px 40px rgba(0, 0, 0, 0.18);
+    }
+    body { background: #E9E9E9; }
+    ::selection { background: #000000; color: #ECD385; }
+    .brand-logo { color: #000000; }
+    .brand-logo::after { background: linear-gradient(90deg, transparent, #ECD385, transparent); }
+    .rack-arrow { color: #000000; }
+    .hang-tag { background: #000000 !important; color: #ECD385 !important; box-shadow: 0 6px 14px rgba(0,0,0,0.35); }
+    .spot-card {
+      background: linear-gradient(160deg, rgba(255,255,255,0.94), rgba(233,233,233,0.9));
+      box-shadow: 0 -14px 36px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.9);
+    }
+    .sp-title h3, .sp-price { color: #000000; }
+    .sp-off { background: #000000; color: #ECD385; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .btn-buy { background: #000000; color: #ECD385; box-shadow: 0 12px 24px rgba(0,0,0,0.35); }
+    .btn-bag { border-color: #000000; color: #000000; background: rgba(255,255,255,0.7); }
+    .size-chip.on { background: #000000; border-color: #000000; color: #ECD385; }
+    .sp-deal { background: #ECD385; color: #000000; }
+    .marquee-bar { background: #000000 !important; }
+    .marquee-inner { color: #ECD385 !important; }
+    .premium-head h2, .how-order h2, .section-head h2 { color: #000000; }
+    .rack-eyebrow { color: #8A6D2F; }
+    .link-subtle { color: #000000; }
+    .trust-card { background: linear-gradient(160deg, #FFFFFF, #E9E9E9); box-shadow: 0 8px 20px rgba(0,0,0,0.07); }
+    .trust-card strong { color: #000000; }
+    .product-card { box-shadow: 0 10px 26px rgba(0,0,0,0.09); }
+    .card-media { background: linear-gradient(180deg, #FFFFFF, #E9E9E9); }
+    .card-title { color: #000000; }
+    .card-fabric { color: #8A6D2F; }
+    .price-now { color: #000000; }
+    .card-badge { background: #000000; color: #ECD385; }
+    .quick-add { background: #000000; color: #ECD385; box-shadow: 0 8px 16px rgba(0,0,0,0.3); }
+    .how-step { box-shadow: 0 10px 26px rgba(0,0,0,0.07); }
+    .how-num { background: #000000; color: #ECD385; box-shadow: 0 8px 16px rgba(0,0,0,0.3); }
+    .how-step strong { color: #000000; }
+    .promise-band { background: #000000; box-shadow: 0 24px 48px rgba(0,0,0,0.35); }
+    .promise-band::before { border-color: rgba(236,211,133,0.55); }
+    .promise-band h2 { color: #ECD385; }
+    .promise-band p { color: rgba(233,233,233,0.9); }
+    .promise-points span { color: #ECD385; border-color: rgba(236,211,133,0.55); }
+    .promise-cta { background: #ECD385; color: #000000; }
+    .panel-card { box-shadow: 0 12px 30px rgba(0,0,0,0.08); }
+    .menu-drawer { background: linear-gradient(170deg, #FFFFFF, #E9E9E9); box-shadow: 24px 0 60px rgba(0,0,0,0.25); }
+    .menu-list button { color: #000000; }
+    .drawer-sheet { box-shadow: 0 -20px 50px rgba(0,0,0,0.25); }
+    .cta-accent, .cta-primary { background: #000000; color: #ECD385; box-shadow: 0 12px 24px rgba(0,0,0,0.3); }
+    .badge-count { background: #000000; color: #ECD385; }
+    footer { background: #000000 !important; color: #E9E9E9; }
+    footer h3, footer h4 { color: #ECD385 !important; }
+    footer p, footer .footer-col button { color: rgba(233,233,233,0.8) !important; }
+    footer .footer-col button:hover { color: #ECD385 !important; }
+    footer .tag-pill { color: #ECD385; border-color: rgba(236,211,133,0.5); }
