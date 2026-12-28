@@ -227,11 +227,14 @@
         const off = (center - cx) / spacing;               // -1 = ek slot dabe, +1 = ek slot jamne
         if (Math.abs(off) < bestD) { bestD = Math.abs(off); best = i; }
         const a = Math.min(Math.abs(off), 3);
-        const rot = Math.max(-72, Math.min(72, -off * 62)); // side na kapda fari jay
-        const sc = 1.06 - 0.1 * Math.min(a, 1.5);
-        slot.style.transform = `rotateY(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        // Video jevu rail: vachche product saame (front), side ma jay em adhu (side profile) thai jay,
+        // ane valeli rod par vachche niche, side ma upar chadhtu jay.
+        const rot = Math.max(-80, Math.min(80, -off * 78));
+        const sc = 1.07 - 0.06 * Math.min(a, 2);
+        const ty = -Math.min(48, a * a * 15);
+        slot.style.transform = `translateY(${ty.toFixed(1)}px) rotateY(${rot.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
         slot.style.zIndex = String(100 - Math.round(a * 10));
-        slot.style.opacity = String(Math.max(0.45, 1 - 0.2 * a).toFixed(2));
+        slot.style.opacity = String(Math.max(0.9, 1 - 0.04 * a).toFixed(2));
       });
       if (best !== state.activeRackIndex) { state.activeRackIndex = best; updateSpotlightOnly(); }
     }

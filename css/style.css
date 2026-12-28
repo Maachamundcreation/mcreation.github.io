@@ -1365,3 +1365,18 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
     footer p, footer .footer-col button { color: rgba(237,235,221,0.78) !important; }
     footer .footer-col button:hover { color: #FFFFFF !important; }
     footer .tag-pill { color: #EDEBDD; border-color: rgba(237,235,221,0.45); }
+
+    /* ===== VIDEO JEVU RAIL (2026-12-28): valeli rod, product rod par fare ===== */
+    .rack-hero .steel-rod {
+      top: -8px;
+      height: 66px;
+      background: none;
+      border-bottom: 4px solid #8A8F96;
+      border-radius: 50%;
+      box-shadow: none;
+      pointer-events: none;
+    }
+    .rack-hero .rod-cap-left, .rack-hero .rod-cap-right { display: none; }
+    .rack-hero .hangers-track { padding-top: 40px; }
+    .rack-hero .hanger-slot { margin-right: calc(var(--slot-w) * -0.52) !important; }
+    .rack-hero .hanger-slot:last-child { margin-right: 0 !important; }
