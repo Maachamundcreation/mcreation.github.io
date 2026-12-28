@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T19:38:17.293Z",
+  "updatedAt": "2026-12-28T19:38:20.393Z",
   "config": {
     "brandName": "M CREATION",
     "topBanner": "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
@@ -140,19 +140,19 @@
   "reels": [
     {
       "youtube": "https://youtube.com/shorts/vVt6B3wDxSI?si=ICC7g4GsYw7Urji_",
-      "title": "Learn kurti"
-    },
-    {
-      "youtube": "https://youtube.com/shorts/vVt6B3wDxSI?si=ICC7g4GsYw7Urji_",
-      "product": "charvi-wine-set"
-    },
-    {
-      "youtube": "https://youtube.com/shorts/vVt6B3wDxSI?si=ICC7g4GsYw7Urji_",
       "product": "panihari-teal-set"
     },
     {
       "youtube": "https://youtube.com/shorts/vVt6B3wDxSI?si=ICC7g4GsYw7Urji_",
       "product": "purvi-purple-set"
+    },
+    {
+      "youtube": "https://youtube.com/shorts/vVt6B3wDxSI?si=ICC7g4GsYw7Urji_",
+      "title": "Learn kurti"
+    },
+    {
+      "youtube": "https://youtube.com/shorts/vVt6B3wDxSI?si=ICC7g4GsYw7Urji_",
+      "product": "charvi-wine-set"
     }
   ]
 }
