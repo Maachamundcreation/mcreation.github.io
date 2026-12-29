@@ -53,6 +53,7 @@
           <button class="zoom-nav-btn next" onclick="event.stopPropagation(); openBigModal(${state.bigModalIndex + 1})" aria-label="Next">›</button>
           <span id="bigZoomHint" class="zoom-pill-hint">${state.bigModalZoomed ? 'Tap to Reset' : 'Tap Image to Zoom'}</span>
         </div>
+        ${(p.images && p.images.length) ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;">${[p.image, ...p.images].map(g => `<img src="${resolveRealImageSrc(g)}" onerror="handleImgError(this, '${g}')" onclick="document.querySelector('#bigZoomStage img').src=this.src" style="width:58px; height:76px; object-fit:cover; border-radius:10px; cursor:pointer; border:1px solid var(--border);" />`).join("")}</div>` : ""}
 
         <h3 style="font-size:23px; font-weight:700; line-height:1.2;">${escapeHtml(p.name)}</h3>
         <div style="display:flex; align-items:center; gap:8px; margin:4px 0 10px; flex-wrap:wrap;">
