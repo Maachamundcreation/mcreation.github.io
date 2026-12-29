@@ -1424,3 +1424,10 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
   0% { background-position: 120% 0; }
   100% { background-position: -120% 0; }
 }
+
+/* MENU LOGIN/SIGNUP NICHE (2026-12-30) */
+.menu-drawer { display: flex; flex-direction: column; }
+.menu-login-box { margin-top: auto; display: flex; gap: 10px; padding-top: 18px; }
+.menu-login-btn, .menu-signup-btn { flex: 1; padding: 13px; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; }
+.menu-login-btn { background: #810100; color: #EDEBDD; border: none; }
+.menu-signup-btn { background: transparent; color: #630000; border: 1.5px solid #810100; }

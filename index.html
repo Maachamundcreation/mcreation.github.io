@@ -16,30 +16,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <!-- CSS head ma j (render-blocking) -> unstyled flash nahi aave -->
-  <link rel="stylesheet" href="css/style.css?v=55" onerror="this.remove();var l=document.createElement('link');l.rel='stylesheet';l.href='Css/style.css?v=55';document.head.appendChild(l)" />
+  <link rel="stylesheet" href="css/style.css?v=56" onerror="this.remove();var l=document.createElement('link');l.rel='stylesheet';l.href='Css/style.css?v=56';document.head.appendChild(l)" />
   <style>
     main#appRoot:empty { min-height:100vh; min-height:100dvh; }
     main#appRoot:empty ~ footer { display:none; }
   </style>
-  <link rel="preload" as="script" href="shared/data.js?v=55" />
-  <link rel="preload" as="script" href="shared/core.js?v=55" />
-  <link rel="preload" as="script" href="shared/product-popup.js?v=55" />
-  <link rel="preload" as="script" href="shared/cart.js?v=55" />
-  <link rel="preload" as="script" href="shared/product-card.js?v=55" />
-  <link rel="preload" as="script" href="pages/home.js?v=55" />
-  <link rel="preload" as="script" href="pages/all-collections.js?v=55" />
-  <link rel="preload" as="script" href="pages/kurtis.js?v=55" />
-  <link rel="preload" as="script" href="pages/tops.js?v=55" />
-  <link rel="preload" as="script" href="pages/wishlist.js?v=55" />
-  <link rel="preload" as="script" href="pages/account.js?v=55" />
-  <link rel="preload" as="script" href="pages/tracking.js?v=55" />
-  <link rel="preload" as="script" href="pages/about.js?v=55" />
-  <link rel="preload" as="script" href="pages/contact.js?v=55" />
-  <link rel="preload" as="script" href="pages/checkout.js?v=55" />
-  <link rel="preload" as="script" href="pages/legal.js?v=55" />
-  <link rel="preload" as="script" href="pages/product-detail.js?v=55" />
-  <link rel="preload" as="script" href="pages/search.js?v=55" />
-  <link rel="preload" as="script" href="shared/app.js?v=55" />
+  <link rel="preload" as="script" href="shared/data.js?v=56" />
+  <link rel="preload" as="script" href="shared/core.js?v=56" />
+  <link rel="preload" as="script" href="shared/product-popup.js?v=56" />
+  <link rel="preload" as="script" href="shared/cart.js?v=56" />
+  <link rel="preload" as="script" href="shared/product-card.js?v=56" />
+  <link rel="preload" as="script" href="pages/home.js?v=56" />
+  <link rel="preload" as="script" href="pages/all-collections.js?v=56" />
+  <link rel="preload" as="script" href="pages/kurtis.js?v=56" />
+  <link rel="preload" as="script" href="pages/tops.js?v=56" />
+  <link rel="preload" as="script" href="pages/wishlist.js?v=56" />
+  <link rel="preload" as="script" href="pages/account.js?v=56" />
+  <link rel="preload" as="script" href="pages/tracking.js?v=56" />
+  <link rel="preload" as="script" href="pages/about.js?v=56" />
+  <link rel="preload" as="script" href="pages/contact.js?v=56" />
+  <link rel="preload" as="script" href="pages/checkout.js?v=56" />
+  <link rel="preload" as="script" href="pages/legal.js?v=56" />
+  <link rel="preload" as="script" href="pages/product-detail.js?v=56" />
+  <link rel="preload" as="script" href="pages/search.js?v=56" />
+  <link rel="preload" as="script" href="shared/app.js?v=56" />
 </head>
 <body>
 
@@ -87,17 +87,15 @@
       <button class="icon-btn" onclick="toggleMenu(false)">✕</button>
     </div>
     <ul class="menu-list">
-      <li><button onclick="navigate('home'); toggleMenu(false)">Home (Interactive Rack)</button></li>
-      <li><button onclick="navigate('collections'); toggleMenu(false)">All Collections</button></li>
-      <li><button onclick="navigate('kurtis'); toggleMenu(false)">Kurtis Category</button></li>
-      <li><button onclick="navigate('tops'); toggleMenu(false)">Ladies Tops Category</button></li>
-      <li><button onclick="navigate('search'); toggleMenu(false)">Search</button></li>
-      <li><button onclick="navigate('wishlist'); toggleMenu(false)">My Wishlist</button></li>
-      <li><button onclick="navigate('account'); toggleMenu(false)">My Account / Login</button></li>
-      <li><button onclick="navigate('tracking'); toggleMenu(false)">Order History &amp; Tracking</button></li>
-      <li><button onclick="navigate('about'); toggleMenu(false)">About Us</button></li>
-      <li><button onclick="navigate('contact'); toggleMenu(false)">Contact Us &amp; FAQ</button></li>
+      <li><button onclick="navigate('home'); toggleMenu(false)">Home</button></li>
+      <li><button onclick="navigate('collections'); toggleMenu(false)">All Collection</button></li>
+      <li><button onclick="navigate('kurtis'); toggleMenu(false)">Kurta Sets</button></li>
+      <li><button onclick="navigate('tops'); toggleMenu(false)">Women Tops</button></li>
     </ul>
+    <div class="menu-login-box">
+      <button class="menu-login-btn" onclick="navigate('account'); toggleMenu(false)">Login</button>
+      <button class="menu-signup-btn" onclick="navigate('account'); toggleMenu(false)">Sign Up</button>
+    </div>
   </aside>
 
   <main id="appRoot"></main>
@@ -162,6 +160,7 @@
       <div class="footer-col">
         <h4>Customer Care</h4>
         <ul>
+          <li><button onclick="navigate('search')">Search</button></li>
           <li><button onclick="navigate('account')">My Account / Login</button></li>
           <li><button onclick="navigate('tracking')">Order History &amp; Tracking</button></li>
           <li><button onclick="navigate('wishlist')">My Wishlist</button></li>
@@ -190,7 +189,7 @@
   <script>
     /* ===== LOADER: badhi css/js files ek pachi ek load kare. Koi file na male to screen par lal box ma batave ===== */
     (function () {
-      var V = "?v=55", problems = [];
+      var V = "?v=56", problems = [];
       var CSS = ["css/style.css", "Css/style.css"];
       var JS = [
         ["shared/data.js"], ["shared/core.js"], ["shared/product-popup.js"], ["shared/cart.js"], ["shared/product-card.js"],
