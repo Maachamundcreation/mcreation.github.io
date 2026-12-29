@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T20:59:57.610Z",
+  "updatedAt": "2026-12-29T21:02:51.997Z",
   "config": {
     "brandName": "M CREATION",
     "topBanner": "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
@@ -120,29 +120,6 @@
         "As Shown"
       ],
       "description": "Pure cotton short kurti for daily and casual wear. Only kurti included."
-    },
-    {
-      "id": "purvi-rust-set",
-      "name": "Purvi Rust 3-Piece Bamboo Cotton Set",
-      "shortName": "Purvi Rust Set",
-      "category": "kurtis",
-      "price": 949,
-      "mrp": 1499,
-      "stock": 10,
-      "image": "images/purvi-rust-set.webp",
-      "fabric": "Soft Bamboo Cotton",
-      "setIncludes": "Lotus Yoke Kurti + Straight Pant + Ikat Printed Dupatta",
-      "sizes": [
-        "M (38)",
-        "L (40)",
-        "XL (42)",
-        "XXL (44)"
-      ],
-      "colors": [
-        "Warm Rust Terracotta"
-      ],
-      "description": "Warm terracotta rust Bamboo Cotton 3-piece kurti set detailed with an ornate ivory-gold lotus motif on the scoop-neck yoke, tailored straight pants, and a bold geometric ikat-inspired printed dupatta.",
-      "featured": false
     }
   ],
   "reels": [
