@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T20:40:38.363Z",
+  "updatedAt": "2026-12-29T20:59:57.610Z",
   "config": {
     "brandName": "M CREATION",
     "topBanner": "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
@@ -42,7 +42,15 @@
         "Olive"
       ],
       "description": "Rich wine Mul Chanderi straight kurti adorned with a U-shaped zari & thread neckline placket, embroidered cuffs, and vertical floral vine work along the hem. Paired with matching wide-leg palazzo pants and a gold-buti sheer dupatta.",
-      "featured": true
+      "featured": true,
+      "sizeStock": null,
+      "images": [
+        "images/charvi-wine-set-g0-my96vx3d.png",
+        "images/charvi-wine-set-g1-my96w1ll.png",
+        "images/charvi-wine-set-g2-my96w4i2.png",
+        "images/charvi-wine-set-g3-my96w72b.png",
+        "images/charvi-wine-set-g4-my96wcm6.png"
+      ]
     },
     {
       "id": "panihari-teal-set",
