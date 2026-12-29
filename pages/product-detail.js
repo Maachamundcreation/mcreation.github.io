@@ -15,6 +15,7 @@
               <img src="${resolveRealImageSrc(p.image)}" onerror="handleImgError(this, '${p.image}')" alt="${escapeHtml(p.name)}" />
               <span class="zoom-pill-hint">Tap Image to Enlarge</span>
             </div>
+            ${(p.images && p.images.length) ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">${[p.image, ...p.images].map(g => `<img src="${resolveRealImageSrc(g)}" onerror="handleImgError(this, '${g}')" onclick="document.querySelector('.pdp-image-box img').src=this.src" style="width:64px; height:84px; object-fit:cover; border-radius:10px; cursor:pointer; border:1px solid var(--border);" />`).join("")}</div>` : ""}
             <div>
               <div class="card-fabric">${escapeHtml(p.fabric)}</div>
               <h1 style="font-size:30px; line-height:1.15; margin:4px 0 10px;">${escapeHtml(p.name)}</h1>

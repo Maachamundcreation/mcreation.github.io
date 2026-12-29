@@ -356,7 +356,7 @@
       reels: [],
       settings: { ...DEFAULT_SETTINGS },
       token: localStorage.getItem("mcc_gh_token") || "",
-      pendingImagePreview: "",
+      pendingImagePreview: "", pendingGallery: [],
       savingLive: false,
       loading: false,
       loaded: false,
@@ -491,6 +491,17 @@
           await ghPutFile(fname, b64, "Add product photo: " + p.name);
           p.image = fname;
         }
+        if (Array.isArray(p.images)) {
+          for (let gi = 0; gi < p.images.length; gi++) {
+            const g = p.images[gi];
+            if (typeof g === "string" && g.startsWith("data:")) {
+              const ext = g.startsWith("data:image/png") ? "png" : "jpg";
+              const fname = "images/" + p.id + "-g" + gi + "-" + Date.now().toString(36) + "." + ext;
+              await ghPutFile(fname, g.split(",")[1], "Add product photo: " + p.name);
+              p.images[gi] = fname;
+            }
+          }
+        }
       }
     }
 
@@ -579,9 +590,29 @@
       state.loading = false; render();
     }
 
-    function handlePhoneImageSelect(inputEl) {
-      const file = inputEl.files && inputEl.files[0];
-      if (!file) return;
+    function handlePhoneImageSelect(inputEl, kind) {
+      const files = [...(inputEl.files || [])];
+      if (!files.length) return;
+      if (kind === "gallery") {
+        const room = 10 - (state.pendingGallery || []).length;
+        files.slice(0, Math.max(0, room)).forEach(f => processPhoto(f, (dataUrl) => {
+          state.pendingGallery = [...(state.pendingGallery || []), dataUrl];
+          render();
+        }));
+        if (files.length > room) showToast("Vadhuma vadhu 10 photo j muki sakay");
+        return;
+      }
+      processPhoto(files[0], (dataUrl) => {
+        state.pendingImagePreview = dataUrl;
+        const fnInput = document.getElementById("pImage");
+        if (fnInput) fnInput.value = "photo-selected.png";
+        const prevImg = document.getElementById("pImgPreview");
+        if (prevImg) { prevImg.dataset.fbApplied = ""; prevImg.src = dataUrl; }
+        showToast("Rack photo attached! Save karo tyare live thase");
+      });
+    }
+    function removeGalleryPhoto(i) { state.pendingGallery.splice(i, 1); render(); }
+    function processPhoto(file, done) {
       const reader = new FileReader();
       reader.onload = (ev) => {
         const img = new Image();
@@ -627,13 +658,7 @@
               }
             }
           } catch (e) { /* bg remove na thay to photo emaj rese */ }
-          const dataUrl = c.toDataURL("image/png");
-          state.pendingImagePreview = dataUrl;
-          const fnInput = document.getElementById("pImage");
-          if (fnInput) fnInput.value = "photo-selected.png";
-          const prevImg = document.getElementById("pImgPreview");
-          if (prevImg) { prevImg.dataset.fbApplied = ""; prevImg.src = dataUrl; }
-          showToast("Photo attached, background remove thai gayu! Save karo tyare live thase");
+          done(c.toDataURL("image/png"));
         };
         img.src = ev.target.result;
       };
@@ -675,7 +700,7 @@
 
     function startAddProduct() {
       state.editingId = null;
-      state.pendingImagePreview = "";
+      state.pendingImagePreview = ""; state.pendingGallery = [];
       state.tab = "add";
       render();
     }
@@ -683,6 +708,8 @@
     function startEditProduct(id) {
       state.editingId = id;
       state.pendingImagePreview = "";
+      const _ep = state.products.find(x => x.id === id);
+      state.pendingGallery = _ep && Array.isArray(_ep.images) ? [..._ep.images] : [];
       state.tab = "add";
       render();
     }
@@ -708,14 +735,14 @@
       const isEdit = Boolean(state.editingId);
       if (isEdit) {
         const idx = state.products.findIndex(x => x.id === state.editingId);
-        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, category, featured, price, mrp, stock, sizeStock, fabric, setIncludes, image, sizes: sizes.length ? sizes : ["M (38)", "L (40)", "XL (42)"], colors: colors.length ? colors : ["As Shown"], description };
+        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, category, featured, price, mrp, stock, sizeStock, fabric, setIncludes, image, images: (state.pendingGallery && state.pendingGallery.length) ? state.pendingGallery : (state.products[idx].images || []), sizes: sizes.length ? sizes : ["M (38)", "L (40)", "XL (42)"], colors: colors.length ? colors : ["As Shown"], description };
       } else {
         const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.floor(100 + Math.random() * 900);
-        state.products.push({ id: slug, name, shortName: name.split(" ").slice(0, 3).join(" "), category, featured, price, mrp, stock, sizeStock, image, fabric, setIncludes, sizes: sizes.length ? sizes : ["S (36)", "M (38)", "L (40)", "XL (42)", "XXL (44)"], colors: colors.length ? colors : ["As Shown"], description });
+        state.products.push({ id: slug, name, shortName: name.split(" ").slice(0, 3).join(" "), category, featured, price, mrp, stock, sizeStock, image, images: state.pendingGallery || [], fabric, setIncludes, sizes: sizes.length ? sizes : ["S (36)", "M (38)", "L (40)", "XL (42)", "XXL (44)"], colors: colors.length ? colors : ["As Shown"], description });
       }
 
       state.editingId = null;
-      state.pendingImagePreview = "";
+      state.pendingImagePreview = ""; state.pendingGallery = [];
       state.tab = "products";
       await publishChangesToLiveWebsite(isEdit ? `Product updated: ${name}` : `New product added: ${name}`);
     }
@@ -1061,8 +1088,8 @@
             <h2 style="font-size:26px; margin-bottom:14px;">${editItem ? 'Edit Product' : 'Add New Product to Live Website'}</h2>
             <form onsubmit="handleSaveProduct(event)">
               <div class="form-group">
-                <label>Select Product Photo from Phone</label>
-                <input type="file" accept="image/*" class="form-input" onchange="handlePhoneImageSelect(this)" />
+                <label>🏠 Rack Image — home rack ma aa photo dekhase</label>
+                <input type="file" accept="image/*" class="form-input" onchange="handlePhoneImageSelect(this, 'rack')" />
                 <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
                   <img id="pImgPreview" class="prod-thumb" src="${state.pendingImagePreview || resolveAdminImgUrl(editItem ? editItem.image : 'silk_wine.jpg')}" onerror="handleAdminImgError(this, '${editItem ? editItem.image : 'silk_wine.jpg'}')" />
                   <div style="flex:1;">
@@ -1070,6 +1097,14 @@
                     <input required class="form-input" id="pImage" value="${editItem ? editItem.image : ''}" placeholder="e.g. silk_wine.jpg or pick photo" />
                   </div>
                 </div>
+              </div>
+              <div class="form-group">
+                <label>🖼️ Product Images — main product na bija photo (8-10 sudhi, ek sathe select karo)</label>
+                <input type="file" accept="image/*" multiple class="form-input" onchange="handlePhoneImageSelect(this, 'gallery')" />
+                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                  ${(state.pendingGallery || []).map((g, i) => `<span style="position:relative;"><img class="prod-thumb" src="${g}" /><button type="button" onclick="removeGalleryPhoto(${i})" style="position:absolute; top:-6px; right:-6px; background:#810100; color:#fff; border:none; border-radius:50%; width:20px; height:20px; cursor:pointer;">✕</button></span>`).join("")}
+                </div>
+                <div style="font-size:11px; color:#777; margin-top:4px;">${(state.pendingGallery || []).length}/10 photo select karya</div>
               </div>
               <div class="form-group"><label>Product Name *</label><input required class="form-input" id="pName" value="${editItem ? editItem.name : ''}" placeholder="e.g. Maroon Cotton Kurti Set" /></div>
               <div class="grid-2">
