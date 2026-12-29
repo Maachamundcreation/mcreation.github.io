@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T21:02:51.997Z",
+  "updatedAt": "2026-12-29T21:06:20.196Z",
   "config": {
     "brandName": "M CREATION",
     "topBanner": "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
@@ -120,6 +120,44 @@
         "As Shown"
       ],
       "description": "Pure cotton short kurti for daily and casual wear. Only kurti included."
+    },
+    {
+      "id": "harsh-test-123",
+      "name": "Harsh test",
+      "shortName": "Harsh test",
+      "category": "kurtis",
+      "featured": true,
+      "price": 25,
+      "mrp": 50,
+      "stock": 25,
+      "sizeStock": {
+        "S": 5,
+        "M": 5,
+        "L": 5,
+        "XL": 5,
+        "XXL": 5
+      },
+      "image": "images/harsh-test-123-my97452c.png",
+      "images": [
+        "images/harsh-test-123-g0-my9748ep.png",
+        "images/harsh-test-123-g1-my974cfe.png",
+        "images/harsh-test-123-g2-my974fdu.png",
+        "images/harsh-test-123-g3-my974i64.png",
+        "images/harsh-test-123-g4-my974kq3.png"
+      ],
+      "fabric": "Pure cotton",
+      "setIncludes": "Yoke Embroidered Kurti (With Pocket) + Straight Pant + Printed Dupatta",
+      "sizes": [
+        "S (36)",
+        "M (38)",
+        "L (40)",
+        "XL (42)",
+        "XXL (44)"
+      ],
+      "colors": [
+        "As Shown"
+      ],
+      "description": ""
     }
   ],
   "reels": [
