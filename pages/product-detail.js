@@ -1,7 +1,8 @@
 /* ===== EXTRA PAGE - single product detail ===== */
     function renderProductDetail() {
       const pIdx = PRODUCTS.findIndex(x => x.id === state.selectedProductId);
-      const p = pIdx >= 0 ? PRODUCTS[pIdx] : PRODUCTS[0];
+      if (pIdx < 0) return `<div class="container"><div class="panel-card" style="max-width:560px; margin:40px auto; text-align:center;"><h1 style="font-size:26px; margin-bottom:10px;">Product Not Found</h1><p style="color:var(--muted); margin-bottom:16px;">Aa product website par nathi.</p><button class="cta-accent" onclick="navigate('collections')">All Collection Juo</button></div></div>`;
+      const p = PRODUCTS[pIdx];
       if (!state.selectedSize || !p.sizes.includes(state.selectedSize)) state.selectedSize = p.sizes[1] || p.sizes[0];
       if (!state.selectedColor || !p.colors.includes(state.selectedColor)) state.selectedColor = p.colors[0];
       const isWished = state.wishlist.includes(p.id);
@@ -11,11 +12,13 @@
         <div class="container">
           <button onclick="navigate('home')" style="font-size:13px; color:var(--muted); margin-bottom:14px; font-weight:500;">← Back to Hanger Rack</button>
           <div class="pdp-wrap">
+            <div>
             <div class="pdp-image-box" onclick="openBigModal(${pIdx >= 0 ? pIdx : 0})">
               <img src="${resolveRealImageSrc(p.image)}" onerror="handleImgError(this, '${p.image}')" alt="${escapeHtml(p.name)}" />
               <span class="zoom-pill-hint">Tap Image to Enlarge</span>
             </div>
             ${(p.images && p.images.length) ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px;">${[p.image, ...p.images].map(g => `<img src="${resolveRealImageSrc(g)}" onerror="handleImgError(this, '${g}')" onclick="document.querySelector('.pdp-image-box img').src=this.src" style="width:64px; height:84px; object-fit:cover; border-radius:10px; cursor:pointer; border:1px solid var(--border);" />`).join("")}</div>` : ""}
+            </div>
             <div>
               <div class="card-fabric">${escapeHtml(p.fabric)}</div>
               <h1 style="font-size:30px; line-height:1.15; margin:4px 0 10px;">${escapeHtml(p.name)}</h1>

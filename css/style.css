@@ -1431,3 +1431,10 @@ body.ch-lock{position:fixed;left:0;right:0;width:100%}
 .menu-login-btn, .menu-signup-btn { flex: 1; padding: 13px; border-radius: 12px; font-weight: 700; font-size: 15px; cursor: pointer; }
 .menu-login-btn { background: #810100; color: #EDEBDD; border: none; }
 .menu-signup-btn { background: transparent; color: #630000; border: 1.5px solid #810100; }
+
+/* AUDIT FIXES 2026-12-30 */
+.zoom-modal-box { max-height: 92dvh; overflow-y: auto; }
+.size-chip { white-space: nowrap; }
+.card-price-row, .price-row { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+select { max-width: 100%; }
+.price-now { margin-right: 8px; }

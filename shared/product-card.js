@@ -26,7 +26,7 @@
     }
 
     function renderCollectionPage(mode) {
-      let title = mode === "kurtis" ? "Kurtis Category" : (mode === "tops" ? "Ladies Tops" : "All Collections");
+      let title = mode === "kurtis" ? "Kurta Sets" : (mode === "tops" ? "Women Tops" : "All Collection");
       let items = [...PRODUCTS];
       if (mode === "kurtis") items = items.filter(p => p.category !== "tops");
       if (mode === "tops") items = items.filter(p => p.category === "tops");
