@@ -396,6 +396,7 @@
       pendingReviewPhoto: "",
       editingDiscountCode: null,
       deletedReviews: [],
+      deletedProducts: [],
       editingId: null,
       products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
       reels: [],
@@ -593,7 +594,9 @@
         }
         // products: live ma j hoy e rakho; photo live ni navi hoy to e j rakho
         if (Array.isArray(live.products)) {
+          const goneP = new Set(state.deletedProducts || []);
           live.products.forEach(lp => {
+            if (goneP.has(lp.id)) return;
             const mine = state.products.find(x => x.id === lp.id);
             if (!mine) state.products.push(lp);
             else if (lp.image && mine.image !== lp.image && /-v\d+\.webp$/.test(lp.image)) mine.image = lp.image;
@@ -655,7 +658,7 @@
             if (!Array.isArray(state.settings.sizeChart) || !state.settings.sizeChart.length) state.settings.sizeChart = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.sizeChart));
           }
           if (Array.isArray(data.reviews)) state.reviews = data.reviews;
-          if (Array.isArray(data.products)) state.products = data.products;
+          if (Array.isArray(data.products)) { state.products = data.products; state.deletedProducts = []; }
           if (Array.isArray(data.reels)) state.reels = data.reels;
           state.liveUpdatedAt = data.updatedAt || "";
           if (!Array.isArray(state.settings.discountCodes)) state.settings.discountCodes = [];
@@ -857,6 +860,8 @@
     async function handleRemoveProduct(id) {
       const target = state.products.find(x => x.id === id);
       if (!target) return;
+      state.deletedProducts = state.deletedProducts || [];
+      if (!state.deletedProducts.includes(id)) state.deletedProducts.push(id);
       state.products = state.products.filter(x => x.id !== id);
       await publishChangesToLiveWebsite(`Removed: ${target.name}`);
     }
@@ -1146,7 +1151,7 @@
           if (!data || !Array.isArray(data.products)) throw new Error("bad file");
           if (!confirm("Backup mathi " + data.products.length + " product ane badhi setting paachhi mukvi? Atayar nu data badlai jashe.")) { inputEl.value = ""; return; }
           if (data.config) { const cfg = { ...data.config }; delete cfg.adminPinHash; state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...cfg }; }
-          state.products = data.products;
+          state.products = data.products; state.deletedProducts = []; state.deletedReviews = [];
           state.reels = Array.isArray(data.reels) ? data.reels : [];
           state.reviews = Array.isArray(data.reviews) ? data.reviews : [];
           if (data.config) { state.settings.hero = { ...DEFAULT_SETTINGS.hero, ...((data.config || {}).hero || {}) }; }
