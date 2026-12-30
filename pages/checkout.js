@@ -32,7 +32,7 @@
       const u = state.user || {};
       return `
         <div class="container">
-          <h2 style="font-size:30px; margin-bottom:16px;">Checkout</h2>
+          <h2 style="font-size:30px; margin-bottom:16px;">Prepaid UPI Checkout</h2>
           <div class="grid-2">
             <div class="panel-card">
               <h3 style="font-size:22px; margin-bottom:12px;">1. Delivery Address</h3>
@@ -47,20 +47,14 @@
                   <div class="form-group"><label>City &amp; State *</label><input required class="form-input" id="coCity" value="${escapeHtml(u.city || '')}" placeholder="e.g. Ahmedabad, Gujarat" /></div>
                   <div class="form-group"><label>Pincode *</label><input required class="form-input" id="coPin" value="${escapeHtml(u.pin || '')}" placeholder="6-digit Pincode" /></div>
                 </div>
-                <div class="pay-options">
-                  <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:0.06em; margin-bottom:8px;">2. Payment Method</div>
-                  <label class="pay-opt ${state.payMethod === 'upi' ? 'on' : ''}"><input type="radio" name="payMethod" ${state.payMethod === 'upi' ? 'checked' : ''} onchange="state.payMethod='upi'; render();" /> <strong>UPI</strong> — GPay / PhonePe / Paytm <span class="pay-badge">Recommended</span></label>
-                  <label class="pay-opt ${state.payMethod === 'card' ? 'on' : ''}"><input type="radio" name="payMethod" ${state.payMethod === 'card' ? 'checked' : ''} onchange="state.payMethod='card'; render();" /> <strong>Card</strong> — Debit / Credit Card</label>
-                  <label class="pay-opt ${state.payMethod === 'cod' ? 'on' : ''}"><input type="radio" name="payMethod" ${state.payMethod === 'cod' ? 'checked' : ''} onchange="state.payMethod='cod'; render();" /> <strong>Cash on Delivery (COD)</strong> — paisa product male tyare</label>
-                  ${state.payMethod === 'upi' ? `
-                  <p style="font-size:12.5px; color:var(--muted); margin:10px 0;">Pay <strong>₹${total}</strong> via GPay / PhonePe / Paytm to our UPI ID below, then tap <strong>Place Order on WhatsApp</strong> and attach your payment screenshot.</p>
+                <div style="background:#FDF8F0; border:1px solid #E6D5B8; border-radius:12px; padding:14px; margin:14px 0;">
+                  <div style="font-size:12px; font-weight:700; text-transform:uppercase; color:var(--accent); letter-spacing:0.06em;">2. Prepaid UPI Payment</div>
+                  <p style="font-size:12.5px; color:var(--muted); margin:4px 0 10px;">Pay <strong>₹${total}</strong> via GPay / PhonePe / Paytm to our UPI ID below, then tap <strong>Place Order on WhatsApp</strong> and attach your payment screenshot.</p>
                   <div style="display:flex; justify-content:space-between; align-items:center; background:#fff; border:1px solid var(--border); padding:9px 12px; border-radius:8px; margin-bottom:10px;">
                     <strong style="font-size:13.5px;">${STORE_CONFIG.upiId}</strong>
                     <button type="button" class="quick-add" onclick="navigator.clipboard?.writeText('${STORE_CONFIG.upiId}'); showToast('UPI ID Copied!')">Copy UPI</button>
                   </div>
-                  <div class="form-group" style="margin-bottom:0;"><label>UPI Transaction / UTR Reference (Optional)</label><input class="form-input" id="coUtr" value="${escapeHtml(checkoutUtrDraft)}" placeholder="12-digit UTR number if already paid" /></div>`
-                  : state.payMethod === 'card' ? `<p style="font-size:12.5px; color:var(--muted); margin:10px 0 0;">Order mukya pachhi WhatsApp par tamne secure card payment link moklisu. Link male pachhi j payment karvu.</p>`
-                  : `<p style="font-size:12.5px; color:var(--muted); margin:10px 0 0;">Cash on Delivery: <strong>₹${total}</strong> product male tyare aapvana. Atyare kai payment karvanu nathi.</p>`}
+                  <div class="form-group" style="margin-bottom:0;"><label>UPI Transaction / UTR Reference (Optional)</label><input class="form-input" id="coUtr" value="${escapeHtml(checkoutUtrDraft)}" placeholder="12-digit UTR number if already paid" /></div>
                 </div>
                 <div class="form-group">
                   <label>Discount Code (hoy to)</label>
@@ -93,7 +87,7 @@
       const address = document.getElementById("coAddress").value.trim();
       const city = document.getElementById("coCity").value.trim();
       const pin = document.getElementById("coPin").value.trim();
-      const utr = (document.getElementById("coUtr")?.value || "").trim();
+      const utr = document.getElementById("coUtr").value.trim();
       const phoneDigits = phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
       if (!/^[6-9]\d{9}$/.test(phoneDigits)) { showToast("Sacho 10 ank no mobile number nakho"); document.getElementById("coPhone").focus(); return; }
       if (!/^\d{6}$/.test(pin)) { showToast("Sacho 6 ank no pincode nakho"); document.getElementById("coPin").focus(); return; }
@@ -105,11 +99,11 @@
       const orderId = "MCC-" + Date.now().toString(36).toUpperCase() + Math.floor(10 + Math.random() * 90);
       const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
       const itemLines = state.cart.map((it, i) => `${i + 1}. ${it.name} (${it.size}, ${it.color}) x${it.qty} = ₹${it.price * it.qty}`).join("\n");
-      const msg = `*NEW ORDER — ${STORE_CONFIG.brandName.toUpperCase()}*\nOrder ID: *${orderId}*\nDate: ${dateStr}\n\n*Items:*\n${itemLines}\n\nDelivery: ${shipping === 0 ? 'FREE (Buy 2 Offer)' : '₹' + shipping}\n${checkoutDiscount ? 'Discount (' + checkoutDiscount.code + ' ' + checkoutDiscount.percent + '%): -₹' + discountAmt + '\n' : ''}${state.payMethod === 'cod' ? '*Total (Cash on Delivery): ₹' + total + '*' : state.payMethod === 'card' ? '*Total (Card — payment link WhatsApp par joie chhe): ₹' + total + '*' : '*Total Paid (Prepaid UPI): ₹' + total + '*'}\n${utr ? 'UPI Ref/UTR: ' + utr + '\n' : ''}\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}, ${city} - ${pin}`;
+      const msg = `*NEW ORDER — ${STORE_CONFIG.brandName.toUpperCase()}*\nOrder ID: *${orderId}*\nDate: ${dateStr}\n\n*Items:*\n${itemLines}\n\nDelivery: ${shipping === 0 ? 'FREE (Buy 2 Offer)' : '₹' + shipping}\n${checkoutDiscount ? 'Discount (' + checkoutDiscount.code + ' ' + checkoutDiscount.percent + '%): -₹' + discountAmt + '\n' : ''}*Total Paid (Prepaid UPI): ₹${total}*\n${utr ? 'UPI Ref/UTR: ' + utr + '\n' : ''}\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}, ${city} - ${pin}`;
       const waWindow = openWhatsApp(msg);
       if (!waWindow) { showToast("WhatsApp khulyu nahi — popup allow kari farithi try karo. Cart emaj chhe."); return; }
       state.user = { name, phone, email, address, city, pin };
-      const orderObj = { orderId, date: dateStr, status: state.payMethod === "cod" ? "WhatsApp Order — Cash on Delivery" : "WhatsApp Order — Payment Verification Pending", items: [...state.cart], subtotal, shipping, discountCode: checkoutDiscount ? checkoutDiscount.code : "", discountAmt, total, customer: state.user, utr };
+      const orderObj = { orderId, date: dateStr, status: "WhatsApp Order — Payment Verification Pending", items: [...state.cart], subtotal, shipping, discountCode: checkoutDiscount ? checkoutDiscount.code : "", discountAmt, total, customer: state.user, utr };
       state.orders.unshift(orderObj);
       state.cart = [];
       checkoutDiscount = null; checkoutUtrDraft = "";

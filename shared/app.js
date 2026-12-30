@@ -9,10 +9,6 @@
         case "collections": root.innerHTML = renderAllCollectionsPage(); break;
         case "kurtis": root.innerHTML = renderKurtisPage(); break;
         case "tops": root.innerHTML = renderTopsCategoryPage(); break;
-        case "new-arrivals": root.innerHTML = renderCollectionPage("new-arrivals"); break;
-        case "coord": root.innerHTML = renderCollectionPage("coord"); break;
-        case "festive": root.innerHTML = renderCollectionPage("festive"); break;
-        case "sale": root.innerHTML = renderCollectionPage("sale"); break;
         case "product": root.innerHTML = renderProductDetail(); break;
         case "search": root.innerHTML = renderSearchPage(); break;
         case "wishlist": root.innerHTML = renderWishlistPage(); break;

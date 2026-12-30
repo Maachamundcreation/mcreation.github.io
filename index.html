@@ -17,30 +17,30 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
   <!-- CSS head ma j (render-blocking) -> unstyled flash nahi aave -->
-  <link rel="stylesheet" href="css/style.css?v=64" onerror="this.remove();var l=document.createElement('link');l.rel='stylesheet';l.href='Css/style.css?v=64';document.head.appendChild(l)" />
+  <link rel="stylesheet" href="css/style.css?v=65" onerror="this.remove();var l=document.createElement('link');l.rel='stylesheet';l.href='Css/style.css?v=65';document.head.appendChild(l)" />
   <style>
     main#appRoot:empty { min-height:100vh; min-height:100dvh; }
     main#appRoot:empty ~ footer { display:none; }
   </style>
-  <link rel="preload" as="script" href="shared/data.js?v=64" />
-  <link rel="preload" as="script" href="shared/core.js?v=64" />
-  <link rel="preload" as="script" href="shared/product-popup.js?v=64" />
-  <link rel="preload" as="script" href="shared/cart.js?v=64" />
-  <link rel="preload" as="script" href="shared/product-card.js?v=64" />
-  <link rel="preload" as="script" href="pages/home.js?v=64" />
-  <link rel="preload" as="script" href="pages/all-collections.js?v=64" />
-  <link rel="preload" as="script" href="pages/kurtis.js?v=64" />
-  <link rel="preload" as="script" href="pages/tops.js?v=64" />
-  <link rel="preload" as="script" href="pages/wishlist.js?v=64" />
-  <link rel="preload" as="script" href="pages/account.js?v=64" />
-  <link rel="preload" as="script" href="pages/tracking.js?v=64" />
-  <link rel="preload" as="script" href="pages/about.js?v=64" />
-  <link rel="preload" as="script" href="pages/contact.js?v=64" />
-  <link rel="preload" as="script" href="pages/checkout.js?v=64" />
-  <link rel="preload" as="script" href="pages/legal.js?v=64" />
-  <link rel="preload" as="script" href="pages/product-detail.js?v=64" />
-  <link rel="preload" as="script" href="pages/search.js?v=64" />
-  <link rel="preload" as="script" href="shared/app.js?v=64" />
+  <link rel="preload" as="script" href="shared/data.js?v=65" />
+  <link rel="preload" as="script" href="shared/core.js?v=65" />
+  <link rel="preload" as="script" href="shared/product-popup.js?v=65" />
+  <link rel="preload" as="script" href="shared/cart.js?v=65" />
+  <link rel="preload" as="script" href="shared/product-card.js?v=65" />
+  <link rel="preload" as="script" href="pages/home.js?v=65" />
+  <link rel="preload" as="script" href="pages/all-collections.js?v=65" />
+  <link rel="preload" as="script" href="pages/kurtis.js?v=65" />
+  <link rel="preload" as="script" href="pages/tops.js?v=65" />
+  <link rel="preload" as="script" href="pages/wishlist.js?v=65" />
+  <link rel="preload" as="script" href="pages/account.js?v=65" />
+  <link rel="preload" as="script" href="pages/tracking.js?v=65" />
+  <link rel="preload" as="script" href="pages/about.js?v=65" />
+  <link rel="preload" as="script" href="pages/contact.js?v=65" />
+  <link rel="preload" as="script" href="pages/checkout.js?v=65" />
+  <link rel="preload" as="script" href="pages/legal.js?v=65" />
+  <link rel="preload" as="script" href="pages/product-detail.js?v=65" />
+  <link rel="preload" as="script" href="pages/search.js?v=65" />
+  <link rel="preload" as="script" href="shared/app.js?v=65" />
 </head>
 <body>
 
@@ -55,17 +55,12 @@
 
       <nav class="desktop-links">
         <button onclick="navigate('home')">Home</button>
-        <button onclick="navigate('new-arrivals')">New Arrivals</button>
+        <button onclick="navigate('collections')">All Collections</button>
         <button onclick="navigate('kurtis')">Kurtis</button>
         <button onclick="navigate('tops')">Tops</button>
-        <button onclick="navigate('coord')">Co-ord Sets</button>
-        <button onclick="navigate('festive')">Festive Wear</button>
-        <button onclick="navigate('sale')">Sale</button>
-        <button onclick="navigate('collections')">All Collection</button>
+        <button onclick="navigate('about')">About Us</button>
+        <button onclick="navigate('contact')">Contact &amp; FAQ</button>
       </nav>
-      <div class="header-search">
-        <input type="search" placeholder="Search kurtis, tops, fabric..." aria-label="Search" onkeydown="if(event.key==='Enter') headerSearch(this)" />
-      </div>
 
       <div class="nav-actions">
         <button class="icon-btn" onclick="navigate('search')" aria-label="Search">
@@ -92,18 +87,11 @@
       <span class="serif" style="font-weight:700; font-size:18px; letter-spacing:0.08em;">M CREATION</span>
       <button class="icon-btn" onclick="toggleMenu(false)">✕</button>
     </div>
-    <div class="menu-search">
-      <input type="search" placeholder="Search kurtis, tops, fabric..." aria-label="Search" onkeydown="if(event.key==='Enter') headerSearch(this)" />
-    </div>
     <ul class="menu-list">
       <li><button onclick="navigate('home'); toggleMenu(false)">Home</button></li>
-      <li><button onclick="navigate('new-arrivals'); toggleMenu(false)">New Arrivals</button></li>
-      <li><button onclick="navigate('kurtis'); toggleMenu(false)">Kurtis</button></li>
-      <li><button onclick="navigate('tops'); toggleMenu(false)">Tops</button></li>
-      <li><button onclick="navigate('coord'); toggleMenu(false)">Co-ord Sets</button></li>
-      <li><button onclick="navigate('festive'); toggleMenu(false)">Festive Wear</button></li>
-      <li><button onclick="navigate('sale'); toggleMenu(false)">Sale</button></li>
       <li><button onclick="navigate('collections'); toggleMenu(false)">All Collection</button></li>
+      <li><button onclick="navigate('kurtis'); toggleMenu(false)">Kurta Sets</button></li>
+      <li><button onclick="navigate('tops'); toggleMenu(false)">Women Tops</button></li>
     </ul>
     <div class="menu-login-box">
       <button class="menu-login-btn" onclick="navigate('account'); toggleMenu(false)">Login</button>
@@ -135,17 +123,14 @@
             <th style="padding:9px;">Bust</th>
             <th style="padding:9px;">Waist</th>
             <th style="padding:9px;">Hip</th>
-            <th style="padding:9px;">Length</th>
           </tr>
         </thead>
         <tbody>
-          <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">XS</td><td>34"</td><td>30"</td><td>36"</td><td>43"</td></tr>
-          <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">S</td><td>36"</td><td>32"</td><td>38"</td><td>44"</td><td>44"</td><td>45"</td><td>45"</td><td>46"</td></tr>
+          <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">S</td><td>36"</td><td>32"</td><td>38"</td></tr>
           <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">M</td><td>38"</td><td>34"</td><td>40"</td></tr>
           <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">L</td><td>40"</td><td>36"</td><td>42"</td></tr>
           <tr style="border-bottom:1px solid var(--border);"><td style="padding:8px; font-weight:600;">XL</td><td>42"</td><td>38"</td><td>44"</td></tr>
           <tr><td style="padding:8px; font-weight:600;">XXL</td><td>44"</td><td>40"</td><td>46"</td></tr>
-                  <tr><td style="padding:8px; font-weight:600;">3XL</td><td>46"</td><td>42"</td><td>48"</td><td>46"</td></tr>
         </tbody>
       </table>
     </div>
@@ -160,21 +145,16 @@
         </p>
         <div style="margin-top:12px;">
           <span class="tag-pill">Buy 2 Free Delivery</span>
-          <span class="tag-pill">UPI / Card / COD</span>
-          <span class="tag-pill">Easy Size Exchange</span>
+          <span class="tag-pill">Prepaid UPI Only</span>
         </div>
       </div>
 
       <div class="footer-col">
         <h4>Shop</h4>
         <ul>
-          <li><button onclick="navigate('new-arrivals')">New Arrivals</button></li>
-          <li><button onclick="navigate('kurtis')">Kurtis</button></li>
-          <li><button onclick="navigate('tops')">Tops</button></li>
-          <li><button onclick="navigate('coord')">Co-ord Sets</button></li>
-          <li><button onclick="navigate('festive')">Festive Wear</button></li>
-          <li><button onclick="navigate('sale')">Sale</button></li>
-          <li><button onclick="navigate('collections')">All Collection</button></li>
+          <li><button onclick="navigate('collections')">All Collections</button></li>
+          <li><button onclick="navigate('kurtis')">Kurtis Category</button></li>
+          <li><button onclick="navigate('tops')">Ladies Tops</button></li>
         </ul>
       </div>
 
@@ -194,19 +174,8 @@
         <h4>Legal &amp; Policies</h4>
         <ul>
           <li><button onclick="navigate('shipping')">Shipping &amp; Delivery Policy</button></li>
-          <li><button onclick="navigate('returns')">Return &amp; Size Exchange Policy</button></li>
+          <li><button onclick="navigate('returns')">Return &amp; Exchange Policy</button></li>
           <li><button onclick="navigate('privacy')">Privacy Policy &amp; Terms</button></li>
-        </ul>
-      </div>
-
-      <div class="footer-col">
-        <h4>Contact Us</h4>
-        <ul>
-          <li><a href="https://wa.me/918128171610" target="_blank" rel="noopener">WhatsApp: +91 81281 71610</a></li>
-          <li><a href="mailto:maachamundcreation@gmail.com">maachamundcreation@gmail.com</a></li>
-          <li><span>Timing: 10 AM – 8 PM</span></li>
-          <li><a href="#" aria-label="Instagram">Instagram</a></li>
-          <li><a href="#" aria-label="Facebook">Facebook</a></li>
         </ul>
       </div>
     </div>
@@ -221,7 +190,7 @@
   <script>
     /* ===== LOADER: badhi css/js files ek pachi ek load kare. Koi file na male to screen par lal box ma batave ===== */
     (function () {
-      var V = "?v=64", problems = [];
+      var V = "?v=65", problems = [];
       var CSS = ["css/style.css", "Css/style.css"];
       var JS = [
         ["shared/data.js"], ["shared/core.js"], ["shared/product-popup.js"], ["shared/cart.js"], ["shared/product-card.js"],

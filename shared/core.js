@@ -7,7 +7,7 @@
       bigModalZoomed: false,
       bigModalSize: "",
       sortBy: "featured",
-      sizeFilter: "ALL", priceFilter: "ALL", colorFilter: "ALL", fabricFilter: "ALL", occasionFilter: "ALL", payMethod: "upi",
+      sizeFilter: "ALL",
       searchQuery: "",
       wishlist: JSON.parse(localStorage.getItem("mcc_wishlist") || "[]"),
       cart: JSON.parse(localStorage.getItem("mcc_cart") || "[]"),
@@ -50,7 +50,7 @@
     }
 
     function applyRoute(route, param) {
-      const routes = ["home","collections","kurtis","tops","new-arrivals","coord","festive","sale","product","search","wishlist","checkout","account","tracking","about","contact","shipping","returns","privacy"];
+      const routes = ["home","collections","kurtis","tops","product","search","wishlist","checkout","account","tracking","about","contact","shipping","returns","privacy"];
       state.route = routes.includes(route) ? route : "home";
       if (state.route === "product" && param) {
         state.selectedProductId = param;
@@ -83,12 +83,3 @@
     function openSizeModal() { document.getElementById("sizeOverlay").classList.add("open"); }
 
     function closeSizeModal() { document.getElementById("sizeOverlay").classList.remove("open"); }
-
-    function headerSearch(el) { state.searchQuery = el.value; toggleMenu(false); navigate("search"); }
-    function shopPreset(kind, val) {
-      state.sizeFilter = "ALL"; state.priceFilter = "ALL"; state.colorFilter = "ALL"; state.fabricFilter = "ALL"; state.occasionFilter = "ALL";
-      if (kind === "price") state.priceFilter = val;
-      if (kind === "fabric") state.fabricFilter = val;
-      if (kind === "occasion") state.occasionFilter = val;
-      navigate("collections");
-    }

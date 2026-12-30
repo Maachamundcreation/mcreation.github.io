@@ -174,18 +174,6 @@
           <div class="ch-o2">${needed === 0 ? "Delivery on this order is FREE" : `You're just ${needed} kurti away!`}</div>
           <div class="ch-track"><div style="width:${pct}%"></div></div></div>
         </div>
-        <div class="ch-coupon">
-          <input id="cartCoupon" placeholder="Coupon code (hoy to)" style="text-transform:uppercase;" />
-          <button onclick="applyCartCoupon()">Apply</button>
-        </div>
         <button class="ch-btn ch-view" onclick="closeCartDrawer(); navigate('checkout')">${CH_ICON.bag}<span>View Cart</span></button>
         <button class="ch-btn ch-go" onclick="closeCartDrawer(); navigate('checkout')">${CH_ICON.bolt}<span>Checkout</span>${CH_ICON.arrow}</button>`;
-    }
-
-    function applyCartCoupon() {
-      const code = (document.getElementById("cartCoupon")?.value || "").trim().toUpperCase();
-      const found = (STORE_CONFIG.discountCodes || []).find(c => String(c.code).toUpperCase() === code);
-      if (!code || !found) { showToast("Aa coupon code khoto chhe"); return; }
-      if (typeof checkoutDiscount !== "undefined") checkoutDiscount = { code: String(found.code).toUpperCase(), percent: Math.min(90, Math.max(1, Number(found.percent) || 0)) };
-      showToast("Coupon laagu thai gayo: " + found.percent + "% OFF — checkout ma discount dekhase 🎉");
     }
