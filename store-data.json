@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T21:06:20.196Z",
+  "updatedAt": "2026-12-30T02:48:36.434863Z",
   "config": {
     "brandName": "M CREATION",
     "topBanner": "Buy Any 2 Kurtis & Get FREE Delivery • Prepaid UPI Only",
@@ -12,8 +12,61 @@
     "singleItemShipping": 60,
     "freeShippingMinItems": 2,
     "deliveryDays": "4–7 Business Days",
-    "discountCodes": [],
-    "aboutText": "Maachamundcreation is dedicated to bringing comfortable, graceful, and thoughtfully detailed Indian ethnic wear directly to your wardrobe. From breathable Mul Chanderi festive sets to everyday Bamboo Cotton and pure cotton kurtis, every piece is handpicked for fabric softness, clean embroidery, and flattering fits across sizes S to XXL."
+    "discountCodes": [
+      {
+        "code": "TEST10",
+        "type": "percent",
+        "value": 10,
+        "percent": 10,
+        "minAmount": 499,
+        "expiry": "2027-12-31",
+        "active": true
+      }
+    ],
+    "aboutText": "Maachamundcreation is dedicated to bringing comfortable, graceful, and thoughtfully detailed Indian ethnic wear directly to your wardrobe. From breathable Mul Chanderi festive sets to everyday Bamboo Cotton and pure cotton kurtis, every piece is handpicked for fabric softness, clean embroidery, and flattering fits across sizes S to XXL.",
+    "sizeChart": [
+      {
+        "size": "S",
+        "bust": 36,
+        "waist": 32,
+        "hip": 38,
+        "length": 44
+      },
+      {
+        "size": "M",
+        "bust": 38,
+        "waist": 34,
+        "hip": 40,
+        "length": 44
+      },
+      {
+        "size": "L",
+        "bust": 40,
+        "waist": 36,
+        "hip": 42,
+        "length": 45
+      },
+      {
+        "size": "XL",
+        "bust": 42,
+        "waist": 38,
+        "hip": 44,
+        "length": 45
+      },
+      {
+        "size": "XXL",
+        "bust": 44,
+        "waist": 40,
+        "hip": 46,
+        "length": 46
+      }
+    ],
+    "hero": {
+      "image": "images/charvi-wine-set-v3.webp",
+      "headline": "TEST Hero — Admin Test",
+      "subtext": "Admin testing mate mukelu hero banner chhe.",
+      "shopNowLink": "kurtis"
+    }
   },
   "products": [
     {
@@ -158,6 +211,98 @@
         "As Shown"
       ],
       "description": ""
+    },
+    {
+      "id": "test-admin-kurti",
+      "name": "TEST Kurti — Admin Test",
+      "shortName": "TEST Kurti — Admin",
+      "category": "kurtis",
+      "featured": true,
+      "price": 999,
+      "mrp": 1499,
+      "stock": 21,
+      "sizeStock": {
+        "S": 5,
+        "M": 5,
+        "L": 1,
+        "XL": 5,
+        "XXL": 5
+      },
+      "image": "images/charvi-wine-set-v3.webp",
+      "fabric": "Cotton",
+      "setIncludes": "Kurti Set",
+      "sizes": [
+        "S (36)",
+        "M (38)",
+        "L (40)",
+        "XL (42)",
+        "XXL (44)"
+      ],
+      "colors": [
+        "Maroon"
+      ],
+      "description": "Admin testing mate mukelu test product chhe. Best Seller, New Arrival ane Sale badhu test karva mate. Pachhi admin mathi delete kari devanu.",
+      "status": "active",
+      "isBestSeller": true,
+      "isNewArrival": true,
+      "isSale": true,
+      "occasion": "Festive",
+      "sleeveNeck": "3/4 Sleeve, Round Neck",
+      "washCare": "Gentle wash",
+      "videoUrl": "https://youtube.com/shorts/90HCz7B8dCM?si=uCNmdcZC1ff6KGXs",
+      "gallery": [
+        "images/charvi-wine-set-v2.webp",
+        "images/panihari-teal-set-v3.webp"
+      ],
+      "images": [
+        "images/charvi-wine-set-v2.webp",
+        "images/panihari-teal-set-v3.webp"
+      ]
+    },
+    {
+      "id": "test-draft-top",
+      "name": "TEST Draft Top — Website Par Nahi Dekhay",
+      "shortName": "TEST Draft Top —",
+      "category": "tops",
+      "featured": false,
+      "price": 499,
+      "mrp": 799,
+      "stock": 15,
+      "sizeStock": {
+        "S": 3,
+        "M": 3,
+        "L": 3,
+        "XL": 3,
+        "XXL": 3
+      },
+      "image": "images/short-kurti-420-mxdf0tem.jpg",
+      "fabric": "Cotton",
+      "setIncludes": "Only top",
+      "sizes": [
+        "S (36)",
+        "M (38)",
+        "L (40)",
+        "XL (42)",
+        "XXL (44)"
+      ],
+      "colors": [
+        "As Shown"
+      ],
+      "description": "Admin testing mate mukelu draft test product chhe. Aa website par dekhase nahi, fakt admin ma dekhase.",
+      "status": "draft",
+      "isBestSeller": false,
+      "isNewArrival": false,
+      "isSale": false,
+      "occasion": "Daily Wear",
+      "sleeveNeck": "3/4 Sleeve, Round Neck",
+      "washCare": "Gentle wash",
+      "videoUrl": "",
+      "gallery": [
+        "images/short-kurti-420-mxdf0tem.jpg"
+      ],
+      "images": [
+        "images/short-kurti-420-mxdf0tem.jpg"
+      ]
     }
   ],
   "reels": [
@@ -168,6 +313,16 @@
     {
       "youtube": "https://youtube.com/shorts/vVt6B3wDxSI?si=ICC7g4GsYw7Urji_",
       "product": "panihari-teal-set"
+    }
+  ],
+  "reviews": [
+    {
+      "id": "rev-test-admin",
+      "name": "TEST Review",
+      "city": "Ahmedabad",
+      "rating": 5,
+      "text": "Admin testing mate mukeli test review chhe.",
+      "photo": ""
     }
   ]
 }
