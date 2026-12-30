@@ -1,8 +1,10 @@
 /* ===== EXTRA PAGE - checkout & place order ===== */
-    let checkoutDiscount = null; /* { code, percent } */
+    let checkoutDiscount = null; /* { code, type, value, percent, label } */
     let checkoutUtrDraft = "";
     function checkoutDiscountAmount(subtotal) {
-      return checkoutDiscount ? Math.round(subtotal * checkoutDiscount.percent / 100) : 0;
+      if (!checkoutDiscount) return 0;
+      if (checkoutDiscount.type === "flat") return Math.min(subtotal, Math.max(0, Number(checkoutDiscount.value) || 0));
+      return Math.round(subtotal * Math.min(90, Math.max(0, Number(checkoutDiscount.value ?? checkoutDiscount.percent) || 0)) / 100);
     }
     function applyDiscountCode() {
       const input = document.getElementById("coDiscount");
@@ -19,8 +21,16 @@
       checkoutUtrDraft = document.getElementById("coUtr")?.value || "";
       const found = (STORE_CONFIG.discountCodes || []).find(c => String(c.code).toUpperCase() === code);
       if (!code || !found) { checkoutDiscount = null; showToast("Aa discount code khoto chhe"); render(); return; }
-      checkoutDiscount = { code: String(found.code).toUpperCase(), percent: Math.min(90, Math.max(1, Number(found.percent) || 0)) };
-      showToast("Discount code laagu thai gayo: " + checkoutDiscount.percent + "% OFF 🎉");
+      if (found.active === false || found.status === "paused") { checkoutDiscount = null; showToast("Aa discount code atyare bandh chhe"); render(); return; }
+      const expiry = found.expiry || found.expiryDate || "";
+      if (expiry && new Date(expiry + "T23:59:59") < new Date()) { checkoutDiscount = null; showToast("Aa discount code ni mudat puri thai gayi chhe"); render(); return; }
+      const minAmount = Math.max(0, Number(found.minAmount ?? found.minimumAmount ?? 0) || 0);
+      if (minAmount && getCartTotals().subtotal < minAmount) { checkoutDiscount = null; showToast("Aa code mate ochhama ochha ₹" + minAmount + " nu order joie"); render(); return; }
+      const dtype = (found.type === "flat" || found.discountType === "flat") ? "flat" : "percent";
+      const dvalue = Math.max(0, Number(found.value ?? (dtype === "percent" ? found.percent : found.amount)) || 0);
+      if (!dvalue) { checkoutDiscount = null; showToast("Aa discount code khoto chhe"); render(); return; }
+      checkoutDiscount = { code: String(found.code).toUpperCase(), type: dtype, value: dvalue, percent: dtype === "percent" ? Math.min(90, dvalue) : 0, label: dtype === "flat" ? ("₹" + dvalue + " OFF") : (Math.min(90, dvalue) + "% OFF") };
+      showToast("Discount code laagu thai gayo: " + checkoutDiscount.label + " 🎉");
       render();
     }
     function removeDiscountCode() { checkoutDiscount = null; render(); }
@@ -58,7 +68,7 @@
                 </div>
                 <div class="form-group">
                   <label>Discount Code (hoy to)</label>
-                  ${checkoutDiscount ? `<div style="display:flex; justify-content:space-between; align-items:center; background:#ECFDF3; border:1px solid #ABEFC6; padding:9px 12px; border-radius:8px;"><strong style="font-size:13px;">${escapeHtml(checkoutDiscount.code)} — ${checkoutDiscount.percent}% OFF (−₹${discountAmt})</strong><button type="button" class="quick-add" onclick="removeDiscountCode()">Remove</button></div>`
+                  ${checkoutDiscount ? `<div style="display:flex; justify-content:space-between; align-items:center; background:#ECFDF3; border:1px solid #ABEFC6; padding:9px 12px; border-radius:8px;"><strong style="font-size:13px;">${escapeHtml(checkoutDiscount.code)} — ${checkoutDiscount.label} (−₹${discountAmt})</strong><button type="button" class="quick-add" onclick="removeDiscountCode()">Remove</button></div>`
                   : `<div style="display:flex; gap:8px;"><input class="form-input" id="coDiscount" placeholder="e.g. FIRST10" style="text-transform:uppercase;" /><button type="button" class="quick-add" style="flex-shrink:0;" onclick="applyDiscountCode()">Apply</button></div>`}
                 </div>
                 <button type="submit" class="cta-accent">Place Order on WhatsApp — ₹${total}</button>
@@ -70,7 +80,7 @@
                 ${state.cart.map(item => `<div style="display:flex; justify-content:space-between; font-size:13px; padding:8px 0; border-bottom:1px solid var(--border);"><div><strong>${item.name}</strong><div style="color:var(--muted); font-size:11.5px;">${item.size} • ${item.color} × ${item.qty}</div></div><strong>₹${item.price * item.qty}</strong></div>`).join("")}
                 <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-top:12px;"><span style="color:var(--muted);">Subtotal</span><span>₹${subtotal}</span></div>
                 <div style="display:flex; justify-content:space-between; font-size:13.5px; margin-top:6px;"><span style="color:var(--muted);">Delivery (${totalItems >= 2 ? 'Buy 2 Offer' : '1 Item'})</span><span style="color:${shipping===0?'var(--success)':'inherit'}; font-weight:600;">${shipping === 0 ? 'FREE (₹0)' : '₹' + shipping}</span></div>
-                ${checkoutDiscount ? `<div style="display:flex; justify-content:space-between; font-size:13.5px; margin-top:6px; color:var(--success); font-weight:600;"><span>Discount (${escapeHtml(checkoutDiscount.code)} ${checkoutDiscount.percent}%)</span><span>−₹${discountAmt}</span></div>` : ''}
+                ${checkoutDiscount ? `<div style="display:flex; justify-content:space-between; font-size:13.5px; margin-top:6px; color:var(--success); font-weight:600;"><span>Discount (${escapeHtml(checkoutDiscount.code)} ${checkoutDiscount.label})</span><span>−₹${discountAmt}</span></div>` : ''}
                 <div style="display:flex; justify-content:space-between; font-size:17px; font-weight:700; border-top:1px solid var(--border); padding-top:10px; margin-top:10px;"><span>Grand Total</span><span style="color:var(--accent);">₹${total}</span></div>
               </div>
             </div>
@@ -99,7 +109,7 @@
       const orderId = "MCC-" + Date.now().toString(36).toUpperCase() + Math.floor(10 + Math.random() * 90);
       const dateStr = new Date().toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
       const itemLines = state.cart.map((it, i) => `${i + 1}. ${it.name} (${it.size}, ${it.color}) x${it.qty} = ₹${it.price * it.qty}`).join("\n");
-      const msg = `*NEW ORDER — ${STORE_CONFIG.brandName.toUpperCase()}*\nOrder ID: *${orderId}*\nDate: ${dateStr}\n\n*Items:*\n${itemLines}\n\nDelivery: ${shipping === 0 ? 'FREE (Buy 2 Offer)' : '₹' + shipping}\n${checkoutDiscount ? 'Discount (' + checkoutDiscount.code + ' ' + checkoutDiscount.percent + '%): -₹' + discountAmt + '\n' : ''}*Total Paid (Prepaid UPI): ₹${total}*\n${utr ? 'UPI Ref/UTR: ' + utr + '\n' : ''}\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}, ${city} - ${pin}`;
+      const msg = `*NEW ORDER — ${STORE_CONFIG.brandName.toUpperCase()}*\nOrder ID: *${orderId}*\nDate: ${dateStr}\n\n*Items:*\n${itemLines}\n\nDelivery: ${shipping === 0 ? 'FREE (Buy 2 Offer)' : '₹' + shipping}\n${checkoutDiscount ? 'Discount (' + checkoutDiscount.code + ' ' + checkoutDiscount.label + '): -₹' + discountAmt + '\n' : ''}*Total Paid (Prepaid UPI): ₹${total}*\n${utr ? 'UPI Ref/UTR: ' + utr + '\n' : ''}\n*Customer Details:*\nName: ${name}\nPhone: ${phone}\nAddress: ${address}, ${city} - ${pin}`;
       const waWindow = openWhatsApp(msg);
       if (!waWindow) { showToast("WhatsApp khulyu nahi — popup allow kari farithi try karo. Cart emaj chhe."); return; }
       state.user = { name, phone, email, address, city, pin };

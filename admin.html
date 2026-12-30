@@ -235,6 +235,27 @@
     .size-summary .low-size { color: #B42318; font-weight: 700; }
     .code-row { display: flex; align-items: center; gap: 8px; padding: 9px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
     .code-pill { background: var(--accent); color: #EDEBDD; font-weight: 800; letter-spacing: .06em; padding: 4px 12px; border-radius: 999px; font-size: 12.5px; }
+    .badge { display:inline-block; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:700; }
+    .badge-active { background:#ECFDF3; color:#065F46; border:1px solid #ABEFC6; }
+    .badge-draft { background:#FEF3C7; color:#92400E; border:1px solid #F59E0B; }
+    .badge-pending { background:#FEF3C7; color:#92400E; }
+    .badge-confirmed { background:#EEF4FF; color:#1E3A8A; }
+    .badge-packed { background:#F4EBFF; color:#53389E; }
+    .badge-shipped { background:#E0EAFF; color:#175CD3; }
+    .badge-delivered { background:#ECFDF3; color:#065F46; }
+    .check-row { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:600; cursor:pointer; padding:8px 0; }
+    .check-row input { width:18px; height:18px; accent-color: var(--accent); }
+    details.section { border:1px solid var(--border); border-radius:14px; background:var(--surface); margin-bottom:12px; overflow:hidden; }
+    details.section > summary { padding:14px 16px; font-weight:700; font-size:15px; cursor:pointer; list-style:none; display:flex; justify-content:space-between; align-items:center; }
+    details.section > summary::-webkit-details-marker { display:none; }
+    details.section > summary::after { content:"▾"; color:var(--accent); }
+    details.section[open] > summary { border-bottom:1px solid var(--border); }
+    .section-body { padding:14px 16px; }
+    .quick-actions { display:grid; grid-template-columns:1fr; gap:10px; margin-bottom:14px; }
+    @media (min-width:640px){ .quick-actions{ grid-template-columns:1fr 1fr; } }
+    .size-chart-table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    .size-chart-table th, .size-chart-table td { border:1px solid var(--border); padding:5px; text-align:center; }
+    .size-chart-table input { width:52px; padding:5px 2px; border:1px solid var(--border); border-radius:7px; text-align:center; background:var(--bg); color:var(--ink); }
     pre.code-snippet {
       background: #1B1918;
       color: #F8F6F2;
@@ -279,6 +300,21 @@
       freeShippingMinItems: 2,
       deliveryDays: "4–7 Business Days",
       discountCodes: [],
+      hero: { image: "", headline: "", subtext: "", shopNowLink: "kurtis" },
+      sizeChart: [
+        { size: "S", bust: 36, waist: 32, hip: 38, length: 44 },
+        { size: "M", bust: 38, waist: 34, hip: 40, length: 44 },
+        { size: "L", bust: 40, waist: 36, hip: 42, length: 45 },
+        { size: "XL", bust: 42, waist: 38, hip: 44, length: 45 },
+        { size: "XXL", bust: 44, waist: 40, hip: 46, length: 46 }
+      ],
+      codEnabled: false,
+      codCharge: 0,
+      returnPolicy: "",
+      shippingPolicy: "",
+      supportTiming: "10 AM – 8 PM",
+      instagramUrl: "",
+      facebookUrl: "",
       aboutText: "M CREATION is dedicated to bringing comfortable, graceful, and thoughtfully detailed Indian ethnic wear directly to your wardrobe. From breathable Mul Chanderi festive sets to everyday Bamboo Cotton and pure cotton kurtis, every piece is handpicked for fabric softness, clean embroidery, and flattering fits across sizes S to XXL."
     };
 
@@ -350,7 +386,16 @@
 
     let state = {
       unlocked: sessionStorage.getItem("mcc_separate_admin_ok") === "1",
-      tab: "products",
+      tab: "home",
+      productView: "list",
+      prodFilter: "all",
+      prodSearch: "",
+      reviews: [],
+      editingReviewId: null,
+      pendingHeroImage: "",
+      pendingReviewPhoto: "",
+      editingDiscountCode: null,
+      deletedReviews: [],
       editingId: null,
       products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
       reels: [],
@@ -361,7 +406,8 @@
       loading: false,
       loaded: false,
       pinHash: "",
-      orders: (() => { try { const o = JSON.parse(localStorage.getItem("mcc_admin_orders") || "[]"); return Array.isArray(o) ? o : []; } catch (e) { return []; } })()
+      orders: (() => { try { const o = JSON.parse(localStorage.getItem("mcc_admin_orders") || "[]"); return Array.isArray(o) ? o : []; } catch (e) { return []; } })(),
+      appsScriptUrl: localStorage.getItem("mcc_apps_script_url") || ""
     };
 
     async function sha256Hex(str) {
@@ -423,25 +469,38 @@
     }
 
     function buildStorePayload() {
+      const cfg = { ...state.settings };
+      delete cfg.adminPinHash;
+      cfg.brandName = state.settings.brandName;
+      cfg.topBanner = state.settings.topBanner;
+      cfg.rackEyebrow = state.settings.rackEyebrow;
+      cfg.rackHeading = state.settings.rackHeading;
+      cfg.marqueeText = state.settings.marqueeText;
+      cfg.whatsappNumber = state.settings.whatsappNumber;
+      cfg.upiId = state.settings.upiId;
+      cfg.supportEmail = state.settings.supportEmail;
+      cfg.singleItemShipping = Number(state.settings.singleItemShipping) || 0;
+      cfg.freeShippingMinItems = Math.max(1, Number(state.settings.freeShippingMinItems) || 2);
+      cfg.deliveryDays = state.settings.deliveryDays;
+      cfg.discountCodes = (Array.isArray(state.settings.discountCodes) ? state.settings.discountCodes : []).map(normalizeDiscount);
+      cfg.aboutText = state.settings.aboutText;
+      cfg.hero = { image: "", headline: "", subtext: "", shopNowLink: "kurtis", ...(state.settings.hero || {}) };
+      cfg.sizeChart = Array.isArray(state.settings.sizeChart) && state.settings.sizeChart.length ? state.settings.sizeChart : JSON.parse(JSON.stringify(DEFAULT_SETTINGS.sizeChart));
+      cfg.codEnabled = Boolean(state.settings.codEnabled);
+      cfg.codCharge = Math.max(0, Number(state.settings.codCharge) || 0);
+      cfg.returnPolicy = state.settings.returnPolicy || "";
+      cfg.shippingPolicy = state.settings.shippingPolicy || "";
+      cfg.supportTiming = state.settings.supportTiming || "";
+      cfg.instagramUrl = state.settings.instagramUrl || "";
+      cfg.facebookUrl = state.settings.facebookUrl || "";
+      /* PRIVACY: orders / customer phone / address KYAReY public store-data.json ma jata nathi.
+         Orders fakt localStorage (mcc_admin_orders) ma j rese. */
       return {
         updatedAt: new Date().toISOString(),
-        config: {
-          brandName: state.settings.brandName,
-          topBanner: state.settings.topBanner,
-          rackEyebrow: state.settings.rackEyebrow,
-          rackHeading: state.settings.rackHeading,
-          marqueeText: state.settings.marqueeText,
-          whatsappNumber: state.settings.whatsappNumber,
-          upiId: state.settings.upiId,
-          supportEmail: state.settings.supportEmail,
-          singleItemShipping: Number(state.settings.singleItemShipping),
-          freeShippingMinItems: Number(state.settings.freeShippingMinItems),
-          deliveryDays: state.settings.deliveryDays,
-          discountCodes: Array.isArray(state.settings.discountCodes) ? state.settings.discountCodes : [],
-          aboutText: state.settings.aboutText,
-        },
+        config: cfg,
         products: state.products,
-        reels: state.reels
+        reels: state.reels,
+        reviews: Array.isArray(state.reviews) ? state.reviews : []
       };
     }
 
@@ -481,25 +540,36 @@
       throw new Error("CONFLICT");
     }
 
-    // data:image -> repo ma images/ folder ma upload, product.image = "images/xxx.jpg"
+    // data:image -> repo ma images/ folder ma upload, path relative thai jay.
+    // product.image, product.gallery[], product.images[], hero image, review photo — BADHA.
+    async function uploadOneDataUrl(dataUrl, baseName, message) {
+      const b64 = String(dataUrl).split(",")[1];
+      const ext = String(dataUrl).startsWith("data:image/png") ? "png" : (String(dataUrl).startsWith("data:image/webp") ? "webp" : "jpg");
+      const safe = String(baseName || "photo").toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "") || "photo";
+      const fname = "images/" + safe + "-" + Date.now().toString(36) + Math.floor(Math.random() * 999) + "." + ext;
+      await ghPutFile(fname, b64, message || ("Add photo: " + safe));
+      return fname;
+    }
     async function uploadPendingImages() {
       for (const p of state.products) {
         if (typeof p.image === "string" && p.image.startsWith("data:")) {
-          const b64 = p.image.split(",")[1];
-          const ext = p.image.startsWith("data:image/png") ? "png" : "jpg";
-          const fname = "images/" + p.id + "-" + Date.now().toString(36) + "." + ext;
-          await ghPutFile(fname, b64, "Add product photo: " + p.name);
-          p.image = fname;
+          p.image = await uploadOneDataUrl(p.image, p.id, "Add product photo: " + p.name);
         }
-        if (Array.isArray(p.images)) {
-          for (let gi = 0; gi < p.images.length; gi++) {
-            const g = p.images[gi];
-            if (typeof g === "string" && g.startsWith("data:")) {
-              const ext = g.startsWith("data:image/png") ? "png" : "jpg";
-              const fname = "images/" + p.id + "-g" + gi + "-" + Date.now().toString(36) + "." + ext;
-              await ghPutFile(fname, g.split(",")[1], "Add product photo: " + p.name);
-              p.images[gi] = fname;
-            }
+        const gal = Array.isArray(p.gallery) ? p.gallery : (Array.isArray(p.images) ? p.images : []);
+        for (let gi = 0; gi < gal.length; gi++) {
+          if (typeof gal[gi] === "string" && gal[gi].startsWith("data:")) {
+            gal[gi] = await uploadOneDataUrl(gal[gi], p.id + "-g" + gi, "Add product photo: " + p.name);
+          }
+        }
+        if (gal.length) { p.gallery = gal; p.images = gal; }
+      }
+      if (state.settings.hero && typeof state.settings.hero.image === "string" && state.settings.hero.image.startsWith("data:")) {
+        state.settings.hero.image = await uploadOneDataUrl(state.settings.hero.image, "hero-banner", "Add hero banner photo");
+      }
+      if (Array.isArray(state.reviews)) {
+        for (const r of state.reviews) {
+          if (typeof r.photo === "string" && r.photo.startsWith("data:")) {
+            r.photo = await uploadOneDataUrl(r.photo, "review-" + (r.name || "customer"), "Add review photo");
           }
         }
       }
@@ -529,6 +599,12 @@
             else if (lp.image && mine.image !== lp.image && /-v\d+\.webp$/.test(lp.image)) mine.image = lp.image;
           });
         }
+        if (Array.isArray(live.reviews)) {
+          const rkey = r => String(r.id || (r.name + "|" + r.text));
+          const haveR = new Set((state.reviews || []).map(rkey));
+          const goneR = new Set(state.deletedReviews || []);
+          live.reviews.forEach(r => { if (!haveR.has(rkey(r)) && !goneR.has(rkey(r))) state.reviews.push(r); });
+        }
         state.liveUpdatedAt = live.updatedAt || state.liveUpdatedAt;
       } catch (e) { /* merge na thay to save emaj aagad vadhe */ }
     }
@@ -536,8 +612,8 @@
     async function publishChangesToLiveWebsite(actionLabel = "Update store via Admin Panel") {
       lastLabel = actionLabel;
       if (!state.token) {
-        showToast("Pehla GitHub Token connect karo (Live Sync tab)");
-        state.tab = "connect"; render();
+        showToast("Pehla GitHub Token connect karo (Online Store tab, niche Live Sync)");
+        state.tab = "store"; render();
         return;
       }
       if (publishRunning) { publishAgain = true; return; }
@@ -554,7 +630,7 @@
         } catch (err) {
           const bad = err.status === 401 || err.status === 403 || err.status === 404;
           showToast(bad ? "❌ Token ma Contents 'Read and write' permission nathi / token galat che (" + err.message + ")" : "❌ Save nathi thayu: " + err.message);
-          if (bad) state.tab = "connect";
+          if (bad) state.tab = "store";
           publishAgain = false;
         }
         state.savingLive = false; render();
@@ -574,7 +650,11 @@
           if (res.ok) data = await res.json();
         }
         if (data) {
-          if (data.config) { const cfg = { ...data.config }; delete cfg.adminPinHash; state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...cfg }; }
+          if (data.config) { const cfg = { ...data.config }; delete cfg.adminPinHash; state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...cfg };
+            state.settings.hero = { ...DEFAULT_SETTINGS.hero, ...(cfg.hero || {}) };
+            if (!Array.isArray(state.settings.sizeChart) || !state.settings.sizeChart.length) state.settings.sizeChart = JSON.parse(JSON.stringify(DEFAULT_SETTINGS.sizeChart));
+          }
+          if (Array.isArray(data.reviews)) state.reviews = data.reviews;
           if (Array.isArray(data.products)) state.products = data.products;
           if (Array.isArray(data.reels)) state.reels = data.reels;
           state.liveUpdatedAt = data.updatedAt || "";
@@ -593,13 +673,21 @@
     function handlePhoneImageSelect(inputEl, kind) {
       const files = [...(inputEl.files || [])];
       if (!files.length) return;
+      if (kind === "hero") {
+        processPhoto(files[0], (dataUrl) => { state.pendingHeroImage = dataUrl; render(); showToast("Hero photo attached! Save karo tyare live thase"); });
+        return;
+      }
+      if (kind === "review") {
+        processPhoto(files[0], (dataUrl) => { state.pendingReviewPhoto = dataUrl; render(); showToast("Review photo attached!"); });
+        return;
+      }
       if (kind === "gallery") {
-        const room = 10 - (state.pendingGallery || []).length;
+        const room = Math.max(0, 4 - (state.pendingGallery || []).length);
         files.slice(0, Math.max(0, room)).forEach(f => processPhoto(f, (dataUrl) => {
           state.pendingGallery = [...(state.pendingGallery || []), dataUrl];
           render();
         }));
-        if (files.length > room) showToast("Vadhuma vadhu 10 photo j muki sakay");
+        if (files.length > room) showToast("Main photo uprant vadhuma vadhu 4 gallery photo j muki sakay");
         return;
       }
       processPhoto(files[0], (dataUrl) => {
@@ -701,7 +789,7 @@
     function startAddProduct() {
       state.editingId = null;
       state.pendingImagePreview = ""; state.pendingGallery = [];
-      state.tab = "add";
+      state.tab = "products"; state.productView = "form";
       render();
     }
 
@@ -709,42 +797,61 @@
       state.editingId = id;
       state.pendingImagePreview = "";
       const _ep = state.products.find(x => x.id === id);
-      state.pendingGallery = _ep && Array.isArray(_ep.images) ? [..._ep.images] : [];
-      state.tab = "add";
+      state.pendingGallery = _ep ? [...(_ep.gallery || _ep.images || [])] : [];
+      state.tab = "products"; state.productView = "form";
       render();
     }
 
     async function handleSaveProduct(e) {
       e.preventDefault();
-      const name = document.getElementById("pName").value.trim();
-      const category = document.getElementById("pCategory").value;
-      const price = Number(document.getElementById("pPrice").value) || 0;
-      const mrp = Number(document.getElementById("pMrp").value) || price;
+      const val = id => (document.getElementById(id)?.value ?? "").trim();
+      const name = val("pName");
+      const category = document.getElementById("pCategory").value === "tops" ? "tops" : "kurtis";
+      const status = document.getElementById("pStatus")?.value === "draft" ? "draft" : "active";
+      const price = Number(val("pPrice")) || 0;
+      const mrp = Number(val("pMrp")) || price;
       const sizeStockRaw = ["S","M","L","XL","XXL"].map(k => document.getElementById("ss_" + k)?.value ?? "");
       const hasSizeStock = sizeStockRaw.some(v => String(v).trim() !== "");
       const sizeStock = hasSizeStock ? Object.fromEntries(["S","M","L","XL","XXL"].map((k, i) => [k, Math.max(0, Number(sizeStockRaw[i]) || 0)])) : null;
-      const stock = hasSizeStock ? Object.values(sizeStock).reduce((a, b) => a + b, 0) : Math.max(0, Number(document.getElementById("pStock").value) || 0);
-      const fabric = document.getElementById("pFabric").value.trim() || "Premium Cotton";
-      const setIncludes = document.getElementById("pIncludes").value.trim() || "Kurti Set";
-      const image = (state.pendingImagePreview || document.getElementById("pImage").value.trim() || "silk_wine.jpg");
-      const sizes = document.getElementById("pSizes").value.split(",").map(s => s.trim()).filter(Boolean);
-      const colors = document.getElementById("pColors").value.split(",").map(c => c.trim()).filter(Boolean);
-      const description = document.getElementById("pDesc").value.trim();
+      const stock = hasSizeStock ? Object.values(sizeStock).reduce((a, b) => a + b, 0) : Math.max(0, Number(val("pStock")) || 0);
+      const fabric = val("pFabric") || "Premium Cotton";
+      const setIncludes = val("pIncludes") || "Kurti Set";
+      const image = (state.pendingImagePreview || val("pImage") || "silk_wine.jpg");
+      const sizes = val("pSizes").split(",").map(x => x.trim()).filter(Boolean);
+      const colors = val("pColors").split(",").map(x => x.trim()).filter(Boolean);
+      const description = val("pDesc");
       const featured = Boolean(document.getElementById("pFeatured")?.checked);
-
+      const gallery = [...(state.pendingGallery || [])];
+      const extra = {
+        status,
+        isBestSeller: Boolean(document.getElementById("pBestSeller")?.checked),
+        isNewArrival: Boolean(document.getElementById("pNewArrival")?.checked),
+        isSale: Boolean(document.getElementById("pSale")?.checked),
+        occasion: val("pOccasion"),
+        sleeveNeck: val("pSleeveNeck"),
+        washCare: val("pWashCare"),
+        videoUrl: val("pVideoUrl"),
+        gallery, images: gallery
+      };
       const isEdit = Boolean(state.editingId);
       if (isEdit) {
         const idx = state.products.findIndex(x => x.id === state.editingId);
-        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, category, featured, price, mrp, stock, sizeStock, fabric, setIncludes, image, images: (state.pendingGallery && state.pendingGallery.length) ? state.pendingGallery : (state.products[idx].images || []), sizes: sizes.length ? sizes : ["M (38)", "L (40)", "XL (42)"], colors: colors.length ? colors : ["As Shown"], description };
+        if (idx !== -1) state.products[idx] = { ...state.products[idx], name, category, featured, price, mrp, stock, sizeStock, fabric, setIncludes, image, sizes: sizes.length ? sizes : ["M (38)", "L (40)", "XL (42)"], colors: colors.length ? colors : ["As Shown"], description, ...extra };
       } else {
         const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + "-" + Math.floor(100 + Math.random() * 900);
-        state.products.push({ id: slug, name, shortName: name.split(" ").slice(0, 3).join(" "), category, featured, price, mrp, stock, sizeStock, image, images: state.pendingGallery || [], fabric, setIncludes, sizes: sizes.length ? sizes : ["S (36)", "M (38)", "L (40)", "XL (42)", "XXL (44)"], colors: colors.length ? colors : ["As Shown"], description });
+        state.products.push({ id: slug, name, shortName: name.split(" ").slice(0, 3).join(" "), category, featured, price, mrp, stock, sizeStock, image, fabric, setIncludes, sizes: sizes.length ? sizes : ["S (36)", "M (38)", "L (40)", "XL (42)", "XXL (44)"], colors: colors.length ? colors : ["As Shown"], description, ...extra });
       }
-
       state.editingId = null;
       state.pendingImagePreview = ""; state.pendingGallery = [];
-      state.tab = "products";
+      state.tab = "products"; state.productView = "list";
       await publishChangesToLiveWebsite(isEdit ? `Product updated: ${name}` : `New product added: ${name}`);
+    }
+
+    async function handleToggleStatus(id) {
+      const item = state.products.find(x => x.id === id);
+      if (!item) return;
+      item.status = productStatus(item) === "draft" ? "active" : "draft";
+      await publishChangesToLiveWebsite(`Product ${item.status === "draft" ? "Draft (website par hidden)" : "Active (live)"}: ${item.name}`);
     }
 
     async function handleRemoveProduct(id) {
@@ -771,34 +878,80 @@
 
     const escA = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-    /* ===== Orders (manual, aa browser ma j save thay che) ===== */
-    function saveAdminOrders() { try { localStorage.setItem("mcc_admin_orders", JSON.stringify(state.orders)); } catch (e) {} }
+    /* ===== Orders (PRIVATE: fakt localStorage mcc_admin_orders, public store-data.json ma KYAReY nahi) ===== */
+    const ORDER_STATUSES = ["Pending", "Confirmed", "Packed", "Shipped", "Delivered"];
+    function orderStatus(o) {
+      if (o && ORDER_STATUSES.includes(o.status)) return o.status;
+      const d = (o && o.deliveryStatus) || "";
+      if (d === "Packed" || d === "Shipped" || d === "Delivered") return d;
+      return "Pending";
+    }
+    function saveAdminOrders(syncCloud = true) {
+      try { localStorage.setItem("mcc_admin_orders", JSON.stringify(state.orders)); } catch (e) {}
+      if (syncCloud) syncOrdersToAppsScript();
+    }
+    async function syncOrdersToAppsScript() {
+      const url = (state.appsScriptUrl || "").trim();
+      if (!url) return;
+      try {
+        await fetch(url, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ type: "mcc_orders", orders: state.orders }) });
+      } catch (e) { showToast("Apps Script sync nathi thayu — order aa browser ma safe chhe"); }
+    }
+    function saveAppsScriptUrl(e) {
+      e.preventDefault();
+      const url = document.getElementById("appsScriptUrl").value.trim();
+      if (url && !/^https:\/\//i.test(url)) { showToast("Apps Script URL https:// thi shuru thavu joie"); return; }
+      state.appsScriptUrl = url;
+      try { localStorage.setItem("mcc_apps_script_url", url); } catch (err) {}
+      showToast(url ? "Private cloud sync URL save thai gayo ✅" : "Apps Script sync bandh karyu");
+      if (url) syncOrdersToAppsScript();
+      render();
+    }
     function effectiveStock(p) {
       if (p && p.sizeStock && typeof p.sizeStock === "object") return ["S","M","L","XL","XXL"].reduce((sum, k) => sum + Math.max(0, Number(p.sizeStock[k]) || 0), 0);
       return Math.max(0, Number(p?.stock ?? 0));
     }
     function addAdminOrder(e) {
       e.preventDefault();
-      const name = document.getElementById("oName").value.trim();
-      const phone = document.getElementById("oPhone").value.trim();
-      const items = document.getElementById("oItems").value.trim();
-      const amount = Math.max(0, Number(document.getElementById("oAmount").value) || 0);
+      const g = id => (document.getElementById(id)?.value ?? "").trim();
+      const name = g("oName"), phone = g("oPhone"), items = g("oItems"), address = g("oAddress");
+      const amount = Math.max(0, Number(g("oAmount")) || 0);
       const paymentStatus = document.getElementById("oPayment").value;
-      const deliveryStatus = document.getElementById("oDelivery").value;
+      const status = ORDER_STATUSES.includes(g("oStatus")) ? g("oStatus") : "Pending";
       if (!name || !items) { showToast("Customer nu naam ane product lakho"); return; }
       const now = new Date();
-      state.orders.unshift({ id: "ORD-" + now.getTime().toString(36).toUpperCase(), date: now.toISOString().slice(0, 10), createdAt: now.toISOString(), name, phone, items, amount, paymentStatus, deliveryStatus });
+      state.orders.unshift({ id: "ORD-" + now.getTime().toString(36).toUpperCase(), date: now.toISOString().slice(0, 10), createdAt: now.toISOString(), name, phone, address, items, amount, paymentStatus, status, deliveryStatus: status, courier: "", trackingId: "" });
       saveAdminOrders(); render();
-      showToast("Order add thai gayo ✅");
+      showToast("Order add thai gayo ✅ (private — fakt aa browser ma)");
     }
     function updateAdminOrder(id, field, value) {
       const o = state.orders.find(x => x.id === id); if (!o) return;
-      o[field] = value; saveAdminOrders(); render();
+      o[field] = value;
+      if (field === "status") o.deliveryStatus = value;
+      saveAdminOrders(); render();
     }
     function deleteAdminOrder(id) {
       if (!confirm("Aa order kadhi nakhvo?")) return;
       state.orders = state.orders.filter(x => x.id !== id);
       saveAdminOrders(); render();
+    }
+    function whatsappOrderUpdate(id) {
+      const o = state.orders.find(x => x.id === id); if (!o) return;
+      let phone = String(o.phone || "").replace(/\D/g, "");
+      if (phone.length === 10) phone = "91" + phone;
+      if (phone.length < 11) { showToast("Customer no sacho WhatsApp number order ma nakho"); return; }
+      const st = orderStatus(o);
+      const lines = [
+        "Namaste " + (o.name || "") + " 🙏",
+        "M CREATION mathi tamara order (" + o.id + ") ni update:",
+        "Items: " + (o.items || ""),
+        "Status: " + st,
+      ];
+      if (o.courier) lines.push("Courier: " + o.courier);
+      if (o.trackingId) lines.push("Tracking ID: " + o.trackingId);
+      lines.push("Amount: ₹" + (Number(o.amount) || 0) + (o.paymentStatus ? " (" + o.paymentStatus + ")" : ""));
+      lines.push("Koi pan sawal hoy to ahi j reply karo. Dhanyavaad!");
+      window.open("https://wa.me/" + phone + "?text=" + encodeURIComponent(lines.join("\n")), "_blank");
     }
     function orderStats() {
       const today = new Date().toISOString().slice(0, 10);
@@ -814,7 +967,7 @@
       const st = orderStats();
       const inr = n => "₹" + Number(n).toLocaleString("en-IN");
       const payOpts = v => ["Paid", "Pending"].map(x => `<option value="${x}" ${v === x ? "selected" : ""}>${x === "Paid" ? "Paid ✅" : "Pending ⏳"}</option>`).join("");
-      const delOpts = v => ["New", "Packed", "Shipped", "Delivered", "Returned"].map(x => `<option value="${x}" ${v === x ? "selected" : ""}>${x}</option>`).join("");
+      const statusOpts = v => ORDER_STATUSES.map(x => `<option value="${x}" ${v === x ? "selected" : ""}>${x}</option>`).join("");
       return `
         <div class="stats-grid">
           <div class="stat-card"><div class="stat-label">Aaje na Order (Paid)</div><div class="stat-value">${st.todayCount}</div><div style="font-size:12px; color:var(--muted);">${inr(st.todayAmount)}</div></div>
@@ -823,53 +976,154 @@
           <div class="stat-card"><div class="stat-label">Total Order</div><div class="stat-value">${state.orders.length}</div><div style="font-size:12px; color:var(--muted);">badha maleene</div></div>
         </div>
         <div class="card">
-          <h2 style="font-size:26px; margin-bottom:6px;">Order List</h2>
-          <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">⚠️ Order <strong>fakt aa browser ma j</strong> save thay che (backend nathi). WhatsApp par aavelo darek order ahi <strong>jaate add</strong> karvo padshe. Bija phone/computer ma aa list dekhase nahi.</p>
+          <h2 style="font-size:26px; margin-bottom:6px;">🧾 Orders (Private)</h2>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">🔒 Customer na order, phone ane address <strong>public website file (store-data.json) ma KYAReY save thata nathi</strong>. Order fakt <strong>aa browser (localStorage)</strong> ma rese chhe. WhatsApp par aavelo darek order ahi jaate add karvo padshe.</p>
           <form onsubmit="addAdminOrder(event)">
             <div class="grid-2">
               <div class="form-group"><label>Customer nu Naam *</label><input required class="form-input" id="oName" placeholder="e.g. Priya Patel" /></div>
               <div class="form-group"><label>Mobile / WhatsApp Number</label><input class="form-input" id="oPhone" placeholder="9876543210" /></div>
             </div>
             <div class="form-group"><label>Product / Items *</label><input required class="form-input" id="oItems" placeholder="e.g. Charvi Wine Set, Size M x1" /></div>
+            <div class="form-group"><label>Address (private, optional)</label><textarea rows="2" class="form-textarea" id="oAddress" placeholder="House, Society, City, Pincode"></textarea></div>
             <div class="grid-2">
               <div class="form-group"><label>Rakam / Amount (₹) *</label><input required type="number" min="0" class="form-input" id="oAmount" placeholder="e.g. 899" /></div>
               <div class="form-group"><label>Payment</label><select class="form-select" id="oPayment"><option value="Paid">Paid ✅</option><option value="Pending">Pending ⏳</option></select></div>
             </div>
-            <div class="form-group"><label>Delivery Status</label><select class="form-select" id="oDelivery"><option>New</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Returned</option></select></div>
+            <div class="form-group"><label>Order Status</label><select class="form-select" id="oStatus">${statusOpts("Pending")}</select></div>
             <button type="submit" class="btn-primary">+ Order Add Karo</button>
           </form>
         </div>
-        ${state.orders.length === 0 ? '<div class="card" style="text-align:center; padding:22px; color:var(--muted); font-size:13px;">Haji koi order nathi. Upar na form thi pelo order add karo.</div>' : state.orders.map(o => `
+        ${state.orders.length === 0 ? '<div class="card" style="text-align:center; padding:22px; color:var(--muted); font-size:13px;">Haji koi order nathi. Upar na form thi pelo order add karo.</div>' : state.orders.map(o => { const os = orderStatus(o); return `
           <div class="order-row">
-            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; align-items:center;">
               <strong>${escA(o.name)}</strong>
+              <span class="badge badge-${os.toLowerCase()}">${os}</span>
               <strong style="color:var(--accent-dark);">${inr(o.amount)}</strong>
             </div>
             <div style="font-size:12.5px; color:var(--muted); margin-top:2px;">${escA(o.items)}${o.phone ? " • " + escA(o.phone) : ""} • ${escA(o.date)} • ${escA(o.id)}</div>
-            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
-              <select class="form-select" style="width:auto; padding:7px 10px; font-size:12.5px;" onchange="updateAdminOrder('${escA(o.id)}', 'paymentStatus', this.value)">${payOpts(o.paymentStatus)}</select>
-              <select class="form-select" style="width:auto; padding:7px 10px; font-size:12.5px;" onchange="updateAdminOrder('${escA(o.id)}', 'deliveryStatus', this.value)">${delOpts(o.deliveryStatus)}</select>
+            ${o.address ? `<div style="font-size:12px; color:var(--muted); margin-top:2px;">📍 ${escA(o.address)}</div>` : ""}
+            <div class="grid-2" style="margin-top:10px;">
+              <div class="form-group" style="margin-bottom:0;"><label>Status</label><select class="form-select" onchange="updateAdminOrder('${escA(o.id)}', 'status', this.value)">${statusOpts(os)}</select></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Payment</label><select class="form-select" onchange="updateAdminOrder('${escA(o.id)}', 'paymentStatus', this.value)">${payOpts(o.paymentStatus)}</select></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Courier Name</label><input class="form-input" value="${escA(o.courier || "")}" placeholder="e.g. Delhivery / DTDC" onchange="updateAdminOrder('${escA(o.id)}', 'courier', this.value)" /></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Tracking ID</label><input class="form-input" value="${escA(o.trackingId || "")}" placeholder="Tracking number" onchange="updateAdminOrder('${escA(o.id)}', 'trackingId', this.value)" /></div>
+            </div>
+            <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
+              <button class="btn-sm" style="background:#ECFDF3; border-color:#ABEFC6; color:#065F46; font-weight:700;" onclick="whatsappOrderUpdate('${escA(o.id)}')">💬 Send WhatsApp Update</button>
               <button class="btn-sm danger" onclick="deleteAdminOrder('${escA(o.id)}')">Delete</button>
             </div>
-          </div>`).join("")}
+          </div>`; }).join("")}
+        <div class="card">
+          <h2 style="font-size:22px; margin-bottom:6px;">Private Cloud Sync (Optional)</h2>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Google Apps Script nu URL nakho to order save thata j tamari private Google Sheet ma pan moklashe. URL fakt aa browser ma save thay chhe, website par nahi.</p>
+          <form onsubmit="saveAppsScriptUrl(event)">
+            <div class="form-group"><label>Google Apps Script URL</label><input class="form-input" id="appsScriptUrl" value="${escA(state.appsScriptUrl || "")}" placeholder="https://script.google.com/macros/s/.../exec" /></div>
+            <button type="submit" class="btn-primary">Save Sync URL</button>
+          </form>
+        </div>
       `;
     }
 
-    /* ===== Discount codes ===== */
-    async function addDiscountCode(e) {
+    /* ===== Discount codes (Shopify-style, backward-compatible) ===== */
+    function normalizeDiscount(c) {
+      c = c || {};
+      const type = (c.type === "flat" || c.discountType === "flat") ? "flat" : "percent";
+      const value = Math.max(0, Number(c.value ?? (type === "percent" ? c.percent : c.amount)) || 0);
+      return {
+        code: String(c.code || "").toUpperCase(),
+        type,
+        value,
+        percent: type === "percent" ? value : 0,
+        minAmount: Math.max(0, Number(c.minAmount ?? c.minimumAmount ?? 0) || 0),
+        expiry: c.expiry || c.expiryDate || "",
+        active: c.active === false || c.status === "paused" ? false : true
+      };
+    }
+    function discountLabel(c) {
+      const d = normalizeDiscount(c);
+      return d.type === "flat" ? ("₹" + d.value + " OFF") : (d.value + "% OFF");
+    }
+    async function saveDiscountCode(e) {
       e.preventDefault();
-      const code = document.getElementById("dCode").value.trim().toUpperCase().replace(/\s+/g, "");
-      const percent = Math.round(Number(document.getElementById("dPercent").value) || 0);
-      if (!code || percent < 1 || percent > 90) { showToast("Code ane 1–90% vachche discount nakho"); return; }
+      const g = id => (document.getElementById(id)?.value ?? "").trim();
+      const code = g("dCode").toUpperCase().replace(/\s+/g, "");
+      const type = g("dType") === "flat" ? "flat" : "percent";
+      const value = Math.round(Number(g("dValue")) || 0);
+      const minAmount = Math.max(0, Number(g("dMin")) || 0);
+      const expiry = g("dExpiry");
+      const active = document.getElementById("dActive")?.value !== "paused";
+      if (!code || value < 1 || (type === "percent" && value > 90)) { showToast("Code ane barabar discount nakho (% ma 1–90)"); return; }
       if (!Array.isArray(state.settings.discountCodes)) state.settings.discountCodes = [];
-      if (state.settings.discountCodes.some(c => String(c.code).toUpperCase() === code)) { showToast("Aa code pehlethi chhe"); return; }
-      state.settings.discountCodes.push({ code, percent });
-      await publishChangesToLiveWebsite("Discount code added: " + code);
+      const entry = normalizeDiscount({ code, type, value, minAmount, expiry, active });
+      const editCode = state.editingDiscountCode;
+      if (editCode) {
+        const idx = state.settings.discountCodes.findIndex(c => String(c.code).toUpperCase() === editCode);
+        if (idx !== -1) state.settings.discountCodes[idx] = entry; else state.settings.discountCodes.push(entry);
+      } else {
+        if (state.settings.discountCodes.some(c => String(c.code).toUpperCase() === code)) { showToast("Aa code pehlethi chhe — Edit thi badlo"); return; }
+        state.settings.discountCodes.push(entry);
+      }
+      state.editingDiscountCode = null;
+      await publishChangesToLiveWebsite("Discount code " + (editCode ? "updated" : "added") + ": " + code);
+    }
+    function editDiscountCode(code) {
+      state.editingDiscountCode = String(code).toUpperCase();
+      state.tab = "discounts"; render();
+    }
+    async function toggleDiscountCode(code) {
+      const c = (state.settings.discountCodes || []).find(x => String(x.code).toUpperCase() === String(code).toUpperCase());
+      if (!c) return;
+      const n = normalizeDiscount(c);
+      n.active = !n.active;
+      Object.assign(c, n);
+      await publishChangesToLiveWebsite("Discount " + n.code + " " + (n.active ? "Active" : "Paused"));
     }
     async function removeDiscountCode(code) {
       if (!confirm(code + " code kadhi nakhvo?")) return;
       state.settings.discountCodes = (state.settings.discountCodes || []).filter(c => String(c.code).toUpperCase() !== String(code).toUpperCase());
+      if (state.editingDiscountCode === String(code).toUpperCase()) state.editingDiscountCode = null;
       await publishChangesToLiveWebsite("Discount code removed: " + code);
+    }
+    function renderDiscountsTab() {
+      const codes = (state.settings.discountCodes || []).map(normalizeDiscount);
+      const ed = state.editingDiscountCode ? codes.find(c => c.code === state.editingDiscountCode) : null;
+      return `
+        <div class="card">
+          <h2 style="font-size:26px; margin-bottom:6px;">🏷️ Discounts</h2>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Customer checkout ma code nakhse etle discount malse. % Off ke Flat ₹ Off, ochhama ochhi order rakam (minimum) ane expiry date pan muki sakay. Paused code checkout ma chalshe nahi.</p>
+          <form onsubmit="saveDiscountCode(event)" style="display:grid; gap:10px;">
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;"><label>Code *</label><input required class="form-input" id="dCode" value="${ed ? escA(ed.code) : ""}" placeholder="e.g. FIRST10" style="text-transform:uppercase;" /></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Status</label><select class="form-select" id="dActive"><option value="active" ${!ed || ed.active ? "selected" : ""}>Active (live)</option><option value="paused" ${ed && !ed.active ? "selected" : ""}>Paused</option></select></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;"><label>Discount Type</label><select class="form-select" id="dType"><option value="percent" ${!ed || ed.type === "percent" ? "selected" : ""}>% Off</option><option value="flat" ${ed && ed.type === "flat" ? "selected" : ""}>Flat ₹ Off</option></select></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Value *</label><input required type="number" min="1" class="form-input" id="dValue" value="${ed ? ed.value : ""}" placeholder="e.g. 10 (% ke ₹)" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group" style="margin-bottom:0;"><label>Minimum Order Amount (₹, optional)</label><input type="number" min="0" class="form-input" id="dMin" value="${ed && ed.minAmount ? ed.minAmount : ""}" placeholder="e.g. 999" /></div>
+              <div class="form-group" style="margin-bottom:0;"><label>Expiry Date (optional)</label><input type="date" class="form-input" id="dExpiry" value="${ed ? escA(ed.expiry) : ""}" /></div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn-primary" style="flex:1;">${ed ? "Save Discount Changes" : "+ Discount Code Add Karo"}</button>
+              ${ed ? `<button type="button" class="btn-sm" onclick="state.editingDiscountCode=null; render();">Cancel</button>` : ""}
+            </div>
+          </form>
+        </div>
+        <div class="card">
+          <h2 style="font-size:22px; margin-bottom:8px;">Badha Codes (${codes.length})</h2>
+          ${codes.length === 0 ? '<p style="font-size:13px; color:var(--muted);">Haji koi discount code nathi.</p>' : codes.map(c => `
+            <div class="code-row">
+              <span class="code-pill">${escA(c.code)}</span>
+              <strong>${discountLabel(c)}</strong>
+              <span class="badge ${c.active ? "badge-active" : "badge-draft"}">${c.active ? "Active" : "Paused"}</span>
+              <span style="font-size:12px; color:var(--muted);">${c.minAmount ? "Min ₹" + c.minAmount + " • " : ""}${c.expiry ? "Expiry " + escA(c.expiry) : "No expiry"}</span>
+              <span style="flex:1;"></span>
+              <button class="btn-sm" onclick="editDiscountCode('${escA(c.code)}')">Edit</button>
+              <button class="btn-sm" onclick="toggleDiscountCode('${escA(c.code)}')">${c.active ? "Pause" : "Activate"}</button>
+              <button class="btn-sm danger" onclick="removeDiscountCode('${escA(c.code)}')">Remove</button>
+            </div>`).join("")}
+        </div>`;
     }
 
     /* ===== Backup / Restore ===== */
@@ -894,6 +1148,8 @@
           if (data.config) { const cfg = { ...data.config }; delete cfg.adminPinHash; state.settings = { ...DEFAULT_SETTINGS, ...state.settings, ...cfg }; }
           state.products = data.products;
           state.reels = Array.isArray(data.reels) ? data.reels : [];
+          state.reviews = Array.isArray(data.reviews) ? data.reviews : [];
+          if (data.config) { state.settings.hero = { ...DEFAULT_SETTINGS.hero, ...((data.config || {}).hero || {}) }; }
           if (!Array.isArray(state.settings.discountCodes)) state.settings.discountCodes = [];
           render();
           if (state.token) await publishChangesToLiveWebsite("Backup restored");
@@ -942,28 +1198,79 @@
       await publishChangesToLiveWebsite("Reels order changed");
     }
 
+    function collectSettingsFromForm() {
+      const g = id => { const el = document.getElementById(id); return el ? el.value.trim() : null; };
+      const set = (key, id) => { const v = g(id); if (v !== null) state.settings[key] = v; };
+      set("brandName", "sBrand"); if (!state.settings.brandName) state.settings.brandName = "M CREATION";
+      set("topBanner", "sBanner"); set("rackEyebrow", "sEyebrow"); set("rackHeading", "sHeading");
+      set("marqueeText", "sMarquee"); set("aboutText", "sAbout");
+      const wa = g("sWhatsapp"); if (wa !== null) state.settings.whatsappNumber = wa.replace(/[^0-9]/g, "");
+      set("upiId", "sUpi"); set("supportEmail", "sEmail"); set("deliveryDays", "sDays");
+      const ship = g("sShip"); if (ship !== null) state.settings.singleItemShipping = Number(ship) || 0;
+      const fm = g("sFreeMin"); if (fm !== null) state.settings.freeShippingMinItems = Math.max(1, Number(fm) || 2);
+      const cod = document.getElementById("sCodEnabled"); if (cod) state.settings.codEnabled = Boolean(cod.checked);
+      const codCharge = g("sCodCharge"); if (codCharge !== null) state.settings.codCharge = Math.max(0, Number(codCharge) || 0);
+      set("returnPolicy", "sReturnPolicy"); set("shippingPolicy", "sShippingPolicy");
+      set("supportTiming", "sSupportTiming"); set("instagramUrl", "sInstagram"); set("facebookUrl", "sFacebook");
+      state.settings.hero = { ...DEFAULT_SETTINGS.hero, ...(state.settings.hero || {}) };
+      const heroImg = g("sHeroImage");
+      if (state.pendingHeroImage) state.settings.hero.image = state.pendingHeroImage;
+      else if (heroImg !== null) state.settings.hero.image = heroImg;
+      const hh = g("sHeroHeadline"); if (hh !== null) state.settings.hero.headline = hh;
+      const hs = g("sHeroSubtext"); if (hs !== null) state.settings.hero.subtext = hs;
+      const hl = g("sHeroLink"); if (hl !== null) state.settings.hero.shopNowLink = hl;
+      const chart = ["S","M","L","XL","XXL"].map(sz => {
+        const row = { size: sz };
+        ["bust","waist","hip","length"].forEach(k => {
+          const el = document.getElementById("sc_" + sz + "_" + k);
+          const old = (state.settings.sizeChart || []).find(r => r.size === sz) || {};
+          row[k] = el ? (Number(el.value) || 0) : (Number(old[k]) || 0);
+        });
+        return row;
+      });
+      if (document.getElementById("sc_S_bust")) state.settings.sizeChart = chart;
+    }
     async function handleSaveWebsiteSettings(e) {
       e.preventDefault();
-      state.settings.brandName = document.getElementById("sBrand").value.trim() || "M CREATION";
-      state.settings.topBanner = document.getElementById("sBanner").value.trim();
-      state.settings.rackEyebrow = document.getElementById("sEyebrow").value.trim();
-      state.settings.rackHeading = document.getElementById("sHeading").value.trim();
-      state.settings.marqueeText = document.getElementById("sMarquee").value.trim();
-      state.settings.whatsappNumber = document.getElementById("sWhatsapp").value.trim().replace(/[^0-9]/g, "");
+      collectSettingsFromForm();
       if (state.settings.whatsappNumber.length < 11 || state.settings.whatsappNumber.length > 15 || state.settings.whatsappNumber === "919999999999") { showToast("Sacho WhatsApp number 91 sathe nakho (placeholder number chalshe nahi)"); return; }
-      state.settings.upiId = document.getElementById("sUpi").value.trim();
-      state.settings.supportEmail = document.getElementById("sEmail").value.trim();
-      state.settings.singleItemShipping = Number(document.getElementById("sShip").value) || 0;
-      state.settings.freeShippingMinItems = Math.max(1, Number(document.getElementById("sFreeMin").value) || 2);
-      state.settings.deliveryDays = document.getElementById("sDays").value.trim();
-      state.settings.aboutText = document.getElementById("sAbout").value.trim();
-      const newPin = document.getElementById("sNewPin").value.trim();
+      const newPinEl = document.getElementById("sNewPin");
+      const newPin = newPinEl ? newPinEl.value.trim() : "";
       if (newPin) {
         if (newPin.length < 8) { showToast("Admin password ochhama ochha 8 akshar no rakho"); return; }
         localStorage.setItem("mcc_admin_pin_hash", await sha256Hex(newPin));
         localStorage.removeItem("mcc_admin_pin");
       }
-      await publishChangesToLiveWebsite("Website settings updated");
+      state.pendingHeroImage = "";
+      await publishChangesToLiveWebsite("Online store settings updated");
+    }
+    /* ===== Reviews manager (store-data.json reviews[]) ===== */
+    async function saveReview(e) {
+      e.preventDefault();
+      const g = id => (document.getElementById(id)?.value ?? "").trim();
+      const name = g("rName"), city = g("rCity"), text = g("rText");
+      const rating = Math.min(5, Math.max(1, Number(g("rRating")) || 5));
+      if (!name || !text) { showToast("Review mate naam ane review lakho"); return; }
+      if (!Array.isArray(state.reviews)) state.reviews = [];
+      const photo = state.pendingReviewPhoto || g("rPhoto");
+      if (state.editingReviewId) {
+        const idx = state.reviews.findIndex(r => String(r.id) === String(state.editingReviewId));
+        if (idx !== -1) state.reviews[idx] = { ...state.reviews[idx], name, city, rating, text, photo: photo || state.reviews[idx].photo || "" };
+      } else {
+        state.reviews.push({ id: "rev-" + Date.now().toString(36), name, city, rating, text, photo: photo || "" });
+      }
+      state.editingReviewId = null; state.pendingReviewPhoto = "";
+      await publishChangesToLiveWebsite("Customer reviews updated");
+    }
+    function editReview(id) { state.editingReviewId = id; state.pendingReviewPhoto = ""; state.tab = "store"; render(); }
+    async function deleteReview(id) {
+      if (!confirm("Aa review kadhi nakhvo?")) return;
+      const gone = (state.reviews || []).find(r => String(r.id) === String(id));
+      state.deletedReviews = state.deletedReviews || [];
+      if (gone) state.deletedReviews.push(String(gone.id || (gone.name + "|" + gone.text)));
+      state.reviews = (state.reviews || []).filter(r => String(r.id) !== String(id));
+      if (String(state.editingReviewId) === String(id)) state.editingReviewId = null;
+      await publishChangesToLiveWebsite("Review removed");
     }
 
     async function saveCloudSyncConfig(e) {
@@ -978,7 +1285,7 @@
         const info = await res.json();
         if (!info.permissions || !info.permissions.push) throw new Error("no-write-permission");
         showToast("✅ Connected! Ab badhu live site par save thase");
-        state.tab = "products";
+        state.tab = "home";
         await syncFromLiveStore(true);
       } catch (err) {
         state.token = ""; localStorage.removeItem("mcc_gh_token");
@@ -990,11 +1297,412 @@
       state.token = ""; localStorage.removeItem("mcc_gh_token"); render();
     }
 
+    /* ===== 5-tab helpers ===== */
+    const SIZE_KEYS = ["S", "M", "L", "XL", "XXL"];
+    const SIZE_LABELS = { S: "S (36)", M: "M (38)", L: "L (40)", XL: "XL (42)", XXL: "XXL (44)" };
+    function productStatus(p) { return p && p.status === "draft" ? "draft" : "active"; }
+    function lowStockList() {
+      const out = [];
+      (state.products || []).forEach(p => {
+        if (p.sizeStock && typeof p.sizeStock === "object") {
+          const low = SIZE_KEYS.filter(k => Math.max(0, Number(p.sizeStock[k]) || 0) <= 2)
+            .map(k => SIZE_LABELS[k] + ": " + Math.max(0, Number(p.sizeStock[k]) || 0));
+          if (low.length) out.push({ product: p, sizes: low });
+        } else if (effectiveStock(p) <= 2) {
+          out.push({ product: p, sizes: ["Total: " + effectiveStock(p)] });
+        }
+      });
+      return out;
+    }
+    function dashboardStats() {
+      const products = state.products || [];
+      return {
+        active: products.filter(p => productStatus(p) === "active").length,
+        draft: products.filter(p => productStatus(p) === "draft").length,
+        orders: (state.orders || []).length,
+        lowStock: lowStockList().length
+      };
+    }
+    function switchTab(tab) {
+      state.tab = tab;
+      if (tab !== "products") state.productView = "list";
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    async function publishAllChanges() {
+      await publishChangesToLiveWebsite("Publish all changes live");
+    }
+
+
+    function renderHomeTab() {
+      const st = dashboardStats();
+      const low = lowStockList();
+      return `
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-label">Active Products</div><div class="stat-value">${st.active}</div><div style="font-size:12px; color:var(--muted);">website par live</div></div>
+          <div class="stat-card"><div class="stat-label">Draft Products</div><div class="stat-value">${st.draft}</div><div style="font-size:12px; color:var(--muted);">website par hidden</div></div>
+          <div class="stat-card"><div class="stat-label">Total Orders</div><div class="stat-value">${st.orders}</div><div style="font-size:12px; color:var(--muted);">private, aa browser ma</div></div>
+          <div class="stat-card"><div class="stat-label">Low Stock Items</div><div class="stat-value">${st.lowStock}</div><div style="font-size:12px; color:var(--muted);">koi size ma stock ≤ 2</div></div>
+        </div>
+        ${low.length ? `<div class="low-stock-strip">⚠️ <strong>Low Stock Alert (${low.length}):</strong><br>${low.map(x => "<strong>" + escA(x.product.name) + "</strong> — " + x.sizes.join(", ")).join("<br>")}</div>` : '<div class="status-box connected">✅ Low stock alert nathi — badha size ma stock barabar chhe.</div>'}
+        <div class="status-box ${state.token ? 'connected' : ''}">
+          <strong>${state.token ? '● GitHub Connected — Live Sync Active' : '○ GitHub Token connect karo'}</strong>
+          <div style="font-size:12px; margin-top:2px;">${state.token ? 'Repo: Maachamundcreation/mcreation.github.io • Add / edit / stock — badhu live site par save thay che.' : 'Token vagar live site update nahi thay. Online Store tab ma niche Live Sync setup karo.'}</div>
+          ${state.token ? '' : '<button class="btn-sm" style="margin-top:8px;" onclick="switchTab(\'store\')">Setup Now →</button>'}
+        </div>
+        <div class="quick-actions">
+          <button class="btn-primary" onclick="startAddProduct()">+ Add Kurti/Top</button>
+          <button class="btn-primary" ${state.savingLive ? 'disabled' : ''} onclick="publishAllChanges()">Publish All Changes Live</button>
+        </div>
+        <div class="card">
+          <h2 style="font-size:22px; margin-bottom:8px;">Quick Jump</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-sm" onclick="switchTab('orders')">🧾 Orders (${state.orders.length})</button>
+            <button class="btn-sm" onclick="switchTab('products')">👗 Products (${state.products.length})</button>
+            <button class="btn-sm" onclick="switchTab('discounts')">🏷️ Discounts (${(state.settings.discountCodes || []).length})</button>
+            <button class="btn-sm" onclick="switchTab('store')">🌐 Online Store</button>
+          </div>
+        </div>`;
+    }
+
+    function filteredProducts() {
+      const f = state.prodFilter || "all";
+      const q = (state.prodSearch || "").trim().toLowerCase();
+      return (state.products || []).filter(p => {
+        if (f === "active" && productStatus(p) !== "active") return false;
+        if (f === "draft" && productStatus(p) !== "draft") return false;
+        if (f === "kurtis" && (p.category || "kurtis") !== "kurtis") return false;
+        if (f === "tops" && (p.category || "kurtis") !== "tops") return false;
+        if (q && !((p.name || "") + " " + (p.fabric || "") + " " + (p.category || "")).toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
+    function setProdFilter(f) { state.prodFilter = f; render(); }
+    function onProdSearch(v) {
+      state.prodSearch = v;
+      const el = document.getElementById("prodList");
+      if (el) el.innerHTML = renderProductListHtml();
+    }
+    function renderProductListHtml() {
+      const visible = filteredProducts();
+      if (!visible.length) return `<div class="card" style="text-align:center; padding:24px;"><p style="color:var(--muted); margin-bottom:12px;">Aa filter ma koi product nathi.</p><button class="btn-primary" onclick="startAddProduct()">+ Add Kurti/Top</button></div>`;
+      return visible.map(p => {
+        const stk = effectiveStock(p);
+        const status = productStatus(p);
+        const tags = [p.isBestSeller ? "⭐ Best Seller" : "", p.isNewArrival ? "🆕 New Arrival" : "", p.isSale ? "🏷️ Sale" : ""].filter(Boolean).join(" • ");
+        return `
+          <div class="prod-row">
+            <img class="prod-thumb" src="${resolveAdminImgUrl(p.image)}" onerror="handleAdminImgError(this, '${escA(p.image || "")}')" alt="${escA(p.name)}" />
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:700; font-size:14.5px; line-height:1.25;">${escA(p.name)} <span class="badge ${status === "draft" ? "badge-draft" : "badge-active"}">${status === "draft" ? "Draft" : "Active"}</span></div>
+              <div style="font-size:12px; color:var(--muted); margin-top:2px;">₹${p.price} <span style="text-decoration:line-through;">₹${p.mrp}</span> • ${p.category === 'tops' ? 'Ladies Top' : 'Kurti'}${p.occasion ? " • " + escA(p.occasion) : ""}</div>
+              ${tags ? `<div style="font-size:11.5px; color:var(--accent-dark); font-weight:600; margin-top:2px;">${tags}</div>` : ""}
+              <label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; font-weight:600; cursor:pointer;"><input type="checkbox" ${p.featured === false ? '' : 'checked'} onchange="handleToggleFeatured('${escA(p.id)}')" /> 🏠 Home page rack ma batavo</label>
+              <div style="display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                <span style="font-size:12px; font-weight:600;">Stock:</span>
+                <button class="btn-sm" onclick="handleStockChange('${escA(p.id)}', ${stk - 1})">−</button>
+                <input type="number" min="0" value="${stk}" onchange="handleStockChange('${escA(p.id)}', this.value)" style="width:58px; padding:4px 6px; border:1px solid var(--border); border-radius:7px; text-align:center; font-weight:700; font-size:13px;" />
+                <button class="btn-sm" onclick="handleStockChange('${escA(p.id)}', ${stk + 1})">+</button>
+                <span class="stock-badge ${stk <= 0 ? 'out' : (stk <= 4 ? 'low' : '')}">${stk <= 0 ? 'Out of Stock' : stk + ' pcs'}${stk > 0 && stk <= 4 ? ' ⚠️ Ochho' : ''}</span>
+              </div>
+              ${p.sizeStock ? `<div class="size-summary">Size stock: ${SIZE_KEYS.map(k => { const v = Math.max(0, Number(p.sizeStock[k]) || 0); return v <= 2 ? `<span class="low-size">${SIZE_LABELS[k]}: ${v} ⚠️</span>` : `${SIZE_LABELS[k]}: ${v}`; }).join(" • ")}</div>` : ''}
+            </div>
+            <div style="display:flex; flex-direction:column; gap:6px; flex-shrink:0;">
+              <button class="btn-sm" onclick="startEditProduct('${escA(p.id)}')">Edit</button>
+              <button class="btn-sm" onclick="handleToggleStatus('${escA(p.id)}')">${status === "draft" ? "Make Active" : "Make Draft"}</button>
+              <button class="btn-sm danger" onclick="handleRemoveProduct('${escA(p.id)}')">Remove</button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+    function renderProductsTab() {
+      if (state.productView === "form") return renderProductForm();
+      const pills = [["all", "All"], ["active", "Active"], ["draft", "Draft"], ["kurtis", "Kurtis"], ["tops", "Tops"]];
+      return `
+        <div class="card" style="padding:14px;">
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input class="form-input" style="flex:1; min-width:160px;" placeholder="🔍 Product search karo (naam / fabric)" value="${escA(state.prodSearch || "")}" oninput="onProdSearch(this.value)" />
+            <button class="btn-sm" style="background:var(--accent); color:#EDEBDD; border-color:var(--accent); font-weight:700; padding:10px 14px;" onclick="startAddProduct()">+ Add Kurti/Top</button>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:12px;">
+            ${pills.map(([f, label]) => `<button class="tab-btn ${(state.prodFilter || "all") === f ? "active" : ""}" onclick="setProdFilter('${f}')">${label}</button>`).join("")}
+          </div>
+        </div>
+        <div id="prodList">${renderProductListHtml()}</div>`;
+    }
+
+    function renderProductForm() {
+      const editItem = state.editingId ? state.products.find(x => x.id === state.editingId) : null;
+      const gallery = state.pendingGallery || [];
+      const sizeTotal = editItem ? effectiveStock(editItem) : 10;
+      return `
+        <div class="card">
+          <h2 style="font-size:26px; margin-bottom:14px;">${editItem ? 'Edit Product' : 'Add New Kurti / Top'}</h2>
+          <form onsubmit="handleSaveProduct(event)">
+            <div class="form-group">
+              <label>🏠 Main / Rack Image — home rack ma aa photo dekhase</label>
+              <input type="file" accept="image/*" class="form-input" onchange="handlePhoneImageSelect(this, 'rack')" />
+              <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
+                <img id="pImgPreview" class="prod-thumb" src="${state.pendingImagePreview || resolveAdminImgUrl(editItem ? editItem.image : 'silk_wine.jpg')}" onerror="handleAdminImgError(this, '${escA(editItem ? editItem.image : 'silk_wine.jpg')}')" />
+                <div style="flex:1;">
+                  <label style="font-size:11px;">Image Filename or URL</label>
+                  <input required class="form-input" id="pImage" value="${editItem ? escA(editItem.image) : ''}" placeholder="e.g. silk_wine.jpg or pick photo" />
+                </div>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>🖼️ Gallery Photos — main photo uprant vadhuma vadhu 4 photo</label>
+              <input type="file" accept="image/*" multiple class="form-input" onchange="handlePhoneImageSelect(this, 'gallery')" />
+              <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                ${gallery.map((g, i) => `<span style="position:relative;"><img class="prod-thumb" src="${resolveAdminImgUrl(g)}" onerror="handleAdminImgError(this, '${escA(g)}')" /><button type="button" onclick="removeGalleryPhoto(${i})" style="position:absolute; top:-6px; right:-6px; background:#810100; color:#fff; border:none; border-radius:50%; width:20px; height:20px; cursor:pointer;">✕</button></span>`).join("")}
+              </div>
+              <div style="font-size:11px; color:#777; margin-top:4px;">${gallery.length}/4 gallery photo select karya${gallery.length > 4 ? " (juna vadhare photo em j rese, nava umeri nahi sakay)" : ""}</div>
+            </div>
+            <div class="form-group"><label>🎬 Reel / Video URL (optional, YouTube Shorts ke .mp4)</label><input class="form-input" id="pVideoUrl" value="${editItem ? escA(editItem.videoUrl || "") : ""}" placeholder="https://youtube.com/shorts/..." /></div>
+            <div class="form-group"><label>Product Name *</label><input required class="form-input" id="pName" value="${editItem ? escA(editItem.name) : ''}" placeholder="e.g. Maroon Cotton Kurti Set" /></div>
+            <div class="grid-2">
+              <div class="form-group"><label>Category *</label><select class="form-select" id="pCategory"><option value="kurtis" ${(!editItem || editItem.category !== 'tops') ? 'selected' : ''}>Kurtis</option><option value="tops" ${(editItem && editItem.category === 'tops') ? 'selected' : ''}>Tops</option></select></div>
+              <div class="form-group"><label>Product Status</label><select class="form-select" id="pStatus"><option value="active" ${!editItem || productStatus(editItem) === "active" ? "selected" : ""}>Active — website par live</option><option value="draft" ${editItem && productStatus(editItem) === "draft" ? "selected" : ""}>Draft — fakt admin ma, website par hidden</option></select></div>
+            </div>
+            <div class="card" style="box-shadow:none; margin-bottom:13px; padding:12px 14px;">
+              <div class="eyebrow">Organization &amp; Filters</div>
+              <label class="check-row"><input type="checkbox" id="pFeatured" ${(!editItem || editItem.featured !== false) ? 'checked' : ''} /> 🏠 Home page na scrolling rack ma batavo</label>
+              <label class="check-row"><input type="checkbox" id="pBestSeller" ${editItem && editItem.isBestSeller ? 'checked' : ''} /> ⭐ Best Seller</label>
+              <label class="check-row"><input type="checkbox" id="pNewArrival" ${editItem && editItem.isNewArrival ? 'checked' : ''} /> 🆕 New Arrival</label>
+              <label class="check-row"><input type="checkbox" id="pSale" ${editItem && editItem.isSale ? 'checked' : ''} /> 🏷️ Sale</label>
+              <div class="form-group" style="margin-top:8px;"><label>Occasion</label><select class="form-select" id="pOccasion">
+                <option value="" ${!editItem || !editItem.occasion ? "selected" : ""}>— Select karo —</option>
+                ${["Daily Wear", "Office Wear", "Festive"].map(o => `<option value="${o}" ${editItem && editItem.occasion === o ? "selected" : ""}>${o}</option>`).join("")}
+              </select></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Selling Price (₹) *</label><input required type="number" min="1" class="form-input" id="pPrice" value="${editItem ? editItem.price : ''}" placeholder="e.g. 799" /></div>
+              <div class="form-group"><label>MRP / Original Price (₹) *</label><input required type="number" min="1" class="form-input" id="pMrp" value="${editItem ? editItem.mrp : ''}" placeholder="e.g. 1299" /></div>
+            </div>
+            <div class="form-group">
+              <label>Size Pramane Stock — total aapo-aap ganase (khali rakho to niche no total stock vaprashe)</label>
+              <div class="size-stock-grid">
+                ${SIZE_KEYS.map(k => `<div><label>${SIZE_LABELS[k]}</label><input type="number" min="0" id="ss_${k}" value="${editItem && editItem.sizeStock ? (editItem.sizeStock[k] ?? '') : ''}" placeholder="—" oninput="updateSizeTotal()" /></div>`).join("")}
+              </div>
+              <div class="size-summary" id="sizeTotalLine">Total stock: <strong>${sizeTotal}</strong> pcs</div>
+            </div>
+            <div class="form-group"><label>Total Stock (size stock na nakho to aa vaprashe)</label><input required type="number" min="0" class="form-input" id="pStock" value="${editItem ? (editItem.stock ?? 10) : 10}" /></div>
+            <div class="grid-2">
+              <div class="form-group"><label>Fabric</label><input class="form-input" id="pFabric" value="${editItem ? escA(editItem.fabric || "") : ''}" placeholder="e.g. Pure Cotton / Mul Chanderi" /></div>
+              <div class="form-group"><label>Set Includes</label><input class="form-input" id="pIncludes" value="${editItem ? escA(editItem.setIncludes || "") : ''}" placeholder="e.g. Kurti + Palazzo + Dupatta" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Sleeve / Neck Style</label><input class="form-input" id="pSleeveNeck" value="${editItem ? escA(editItem.sleeveNeck || "") : ''}" placeholder="e.g. 3/4 Sleeve, Round Neck" /></div>
+              <div class="form-group"><label>Wash Care</label><input class="form-input" id="pWashCare" value="${editItem ? escA(editItem.washCare || "") : ''}" placeholder="e.g. Gentle hand wash" /></div>
+            </div>
+            <div class="grid-2">
+              <div class="form-group"><label>Sizes (comma separated)</label><input class="form-input" id="pSizes" value="${editItem && editItem.sizes ? escA(editItem.sizes.join(', ')) : 'S (36), M (38), L (40), XL (42), XXL (44)'}" /></div>
+              <div class="form-group"><label>Colors (comma separated)</label><input class="form-input" id="pColors" value="${editItem && editItem.colors ? escA(editItem.colors.join(', ')) : 'As Shown'}" /></div>
+            </div>
+            <div class="form-group"><label>Description</label><textarea rows="3" class="form-textarea" id="pDesc" placeholder="Product details...">${editItem ? escA(editItem.description || "") : ''}</textarea></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn-primary" style="flex:1;" ${state.savingLive ? 'disabled' : ''}>${editItem ? 'Save & Update Live Website' : 'Add & Save to Live Website'}</button>
+              <button type="button" class="btn-sm" onclick="state.editingId=null; state.productView='list'; render();">Cancel</button>
+            </div>
+          </form>
+        </div>`;
+    }
+    function updateSizeTotal() {
+      const vals = SIZE_KEYS.map(k => document.getElementById("ss_" + k)?.value ?? "");
+      const has = vals.some(v => String(v).trim() !== "");
+      const total = has ? vals.reduce((a, v) => a + Math.max(0, Number(v) || 0), 0) : Math.max(0, Number(document.getElementById("pStock")?.value) || 0);
+      const el = document.getElementById("sizeTotalLine");
+      if (el) el.innerHTML = "Total stock: <strong>" + total + "</strong> pcs";
+      const pStock = document.getElementById("pStock");
+      if (pStock && has) pStock.value = total;
+    }
+
+    function renderReelsCard() {
+      return `
+        <div class="card">
+          <h2 style="font-size:24px; margin-bottom:6px;">🎬 Reels Manager</h2>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Home page na reels ma video link nakho. <strong>YouTube Shorts / YouTube link</strong> ke <strong>seedhi .mp4 link</strong> chale che. Instagram / Facebook / Google Drive link chalti nathi.</p>
+          <form onsubmit="addReel(event)" style="display:grid; gap:10px; margin-bottom:18px;">
+            <input required class="form-input" id="rlLink" placeholder="https://youtube.com/shorts/...  ke  https://.../video.mp4" />
+            <select class="form-select" id="rlProduct"><option value="">Aa reel jode product select karo * (tap karta e product khulse)</option>${state.products.map(p => `<option value="${escA(p.id)}">${escA(p.shortName || p.name)}</option>`).join('')}</select>
+            <input class="form-input" id="rlTitle" placeholder="Title (optional)" />
+            <input class="form-input" id="rlViews" placeholder="Views, jem ke 12K (fakt sachcha aankda j lakho, optional)" />
+            <button type="submit" class="btn-primary">+ Reel Add Karo</button>
+          </form>
+          ${state.reels.length === 0 ? '<p style="font-size:13px; color:var(--muted);">Haji koi reel nathi.</p>' : state.reels.map((r, i) => `
+            <div style="display:flex; gap:8px; align-items:center; padding:10px 0; border-top:1px solid var(--border); flex-wrap:wrap;">
+              <strong style="min-width:22px;">${i + 1}</strong>
+              <span class="btn-sm" style="pointer-events:none;">${r.youtube ? 'YouTube' : 'MP4'}</span>
+              <div style="flex:1; min-width:140px; font-size:12.5px; word-break:break-all;">${escA(r.youtube || r.video)}${r.title ? `<div style="color:var(--muted);">${escA(r.title)}</div>` : ''}</div>
+              <button class="btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveReel(${i}, -1)">↑</button>
+              <button class="btn-sm" ${i === state.reels.length - 1 ? 'disabled' : ''} onclick="moveReel(${i}, 1)">↓</button>
+              <button class="btn-sm danger" onclick="removeReel(${i})">Remove</button>
+            </div>`).join('')}
+        </div>`;
+    }
+    function renderBackupCard() {
+      return `
+        <div class="card">
+          <h2 style="font-size:24px; margin-bottom:6px;">Backup / Restore</h2>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Badha product, reels, reviews ane setting (discount code sathe) ni ek copy download kari rakho. Kai bagde to ej file paachhi mukine badhu paachhu aavi jashe. <strong>Order backup ma nathi aavta</strong> (private chhe).</p>
+          <div style="display:grid; gap:10px;">
+            <button type="button" class="btn-primary" onclick="downloadBackup()">⬇ Backup Download Karo</button>
+            <div class="form-group" style="margin-bottom:0;"><label>Backup file paachhi muko (Restore)</label><input type="file" accept=".json,application/json" class="form-input" onchange="restoreBackup(this)" /></div>
+          </div>
+        </div>`;
+    }
+    function renderConnectCard() {
+      return `
+        <div class="card">
+          <h2 style="font-size:24px; margin-bottom:6px;">⚡ Live Sync Setup (ek j vaar)</h2>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Admin panel tamari GitHub repo ma <strong>store-data.json</strong> ane photos save kare che, etle badha device ma ane live site par same data dekhase. ${state.token ? '<strong>● Token connected chhe.</strong>' : ''}</p>
+          <ol style="font-size:12.5px; color:var(--muted); padding-left:18px; margin-bottom:10px; line-height:1.75;">
+            <li>GitHub ma jao: <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</strong>.</li>
+            <li>Repository access: <strong>Only select repositories → mcreation.github.io</strong>.</li>
+            <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong>. Expiry: 1 year.</li>
+            <li>Generate karo ane token (github_pat_...) niche paste karo.</li>
+          </ol>
+          <form onsubmit="saveCloudSyncConfig(event)">
+            <div class="form-group">
+              <label>GitHub Token *</label>
+              <input required type="password" autocomplete="off" class="form-input" id="cloudUrlInput" value="" placeholder="${state.token ? 'Token connected chhe — badalvo hoy to navo paste karo' : 'github_pat_...'}" />
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn-primary" style="flex:1;">Save &amp; Connect</button>
+              ${state.token ? '<button type="button" class="btn-sm danger" onclick="disconnectToken()">Disconnect</button>' : ''}
+            </div>
+          </form>
+          <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">Token fakt tamara browser ma save thay che. Biji vaar navu device vaparo to token farithi nakhvo padse.</p>
+        </div>`;
+    }
+    function renderReviewsSection() {
+      const reviews = Array.isArray(state.reviews) ? state.reviews : [];
+      const ed = state.editingReviewId ? reviews.find(r => String(r.id) === String(state.editingReviewId)) : null;
+      const stars = n => "★".repeat(Math.min(5, Math.max(1, Number(n) || 5))) + "☆".repeat(5 - Math.min(5, Math.max(1, Number(n) || 5)));
+      return `
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Customer reviews ahi save thay chhe (store-data.json <strong>reviews[]</strong>). Fakt sachcha review j nakho.</p>
+        <form onsubmit="saveReview(event)" style="display:grid; gap:10px; margin-bottom:14px;">
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;"><label>Customer Name *</label><input required class="form-input" id="rName" value="${ed ? escA(ed.name) : ""}" placeholder="e.g. Priya Patel" /></div>
+            <div class="form-group" style="margin-bottom:0;"><label>City</label><input class="form-input" id="rCity" value="${ed ? escA(ed.city || "") : ""}" placeholder="e.g. Ahmedabad" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group" style="margin-bottom:0;"><label>Star Rating</label><select class="form-select" id="rRating">${[5,4,3,2,1].map(n => `<option value="${n}" ${ed && Number(ed.rating) === n ? "selected" : (!ed && n === 5 ? "selected" : "")}>${"★".repeat(n)} (${n})</option>`).join("")}</select></div>
+            <div class="form-group" style="margin-bottom:0;"><label>Photo (optional)</label><input type="file" accept="image/*" class="form-input" onchange="handlePhoneImageSelect(this, 'review')" /></div>
+          </div>
+          ${state.pendingReviewPhoto ? `<img class="prod-thumb" src="${state.pendingReviewPhoto}" />` : (ed && ed.photo ? `<img class="prod-thumb" src="${resolveAdminImgUrl(ed.photo)}" onerror="handleAdminImgError(this, '${escA(ed.photo)}')" />` : "")}
+          <input type="hidden" id="rPhoto" value="${ed ? escA(ed.photo || "") : ""}" />
+          <div class="form-group" style="margin-bottom:0;"><label>Review Text *</label><textarea required rows="2" class="form-textarea" id="rText" placeholder="Customer e shu kahyu...">${ed ? escA(ed.text) : ""}</textarea></div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="submit" class="btn-primary" style="flex:1;">${ed ? "Save Review Changes" : "+ Review Add Karo"}</button>
+            ${ed ? `<button type="button" class="btn-sm" onclick="state.editingReviewId=null; state.pendingReviewPhoto=''; render();">Cancel</button>` : ""}
+          </div>
+        </form>
+        ${reviews.length === 0 ? '<p style="font-size:13px; color:var(--muted);">Haji koi review nathi.</p>' : reviews.map(r => `
+          <div class="order-row">
+            <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+              <strong>${escA(r.name)}${r.city ? " • " + escA(r.city) : ""}</strong>
+              <span style="color:var(--accent);">${stars(r.rating)}</span>
+            </div>
+            <div style="font-size:13px; margin-top:4px;">${escA(r.text)}</div>
+            ${r.photo ? `<img class="prod-thumb" style="margin-top:8px;" src="${resolveAdminImgUrl(r.photo)}" onerror="handleAdminImgError(this, '${escA(r.photo)}')" />` : ""}
+            <div style="display:flex; gap:8px; margin-top:8px;">
+              <button class="btn-sm" onclick="editReview('${escA(r.id)}')">Edit</button>
+              <button class="btn-sm danger" onclick="deleteReview('${escA(r.id)}')">Delete</button>
+            </div>
+          </div>`).join("")}`;
+    }
+
+    function renderStoreTab() {
+      const s = state.settings;
+      const hero = { ...DEFAULT_SETTINGS.hero, ...(s.hero || {}) };
+      const chart = Array.isArray(s.sizeChart) && s.sizeChart.length ? s.sizeChart : DEFAULT_SETTINGS.sizeChart;
+      const chartRow = sz => chart.find(r => r.size === sz) || { size: sz, bust: "", waist: "", hip: "", length: "" };
+      return `
+        <form onsubmit="handleSaveWebsiteSettings(event)">
+          <details class="section" open>
+            <summary>🖼️ Hero Banner</summary>
+            <div class="section-body">
+              <div class="form-group"><label>Hero Image (upload — GitHub images/ folder ma save thase)</label><input type="file" accept="image/*" class="form-input" onchange="handlePhoneImageSelect(this, 'hero')" /></div>
+              ${(state.pendingHeroImage || hero.image) ? `<img src="${state.pendingHeroImage || resolveAdminImgUrl(hero.image)}" onerror="handleAdminImgError(this, '${escA(hero.image || "")}')" style="width:100%; max-height:220px; object-fit:cover; border-radius:12px; border:1px solid var(--border); margin-bottom:12px;" />` : ""}
+              <div class="form-group"><label>Hero Image Filename / URL</label><input class="form-input" id="sHeroImage" value="${escA(hero.image || "")}" placeholder="e.g. images/hero-banner.jpg" /></div>
+              <div class="form-group"><label>Headline</label><input class="form-input" id="sHeroHeadline" value="${escA(hero.headline || "")}" placeholder="e.g. New Festive Kurtis" /></div>
+              <div class="form-group"><label>Subtext</label><input class="form-input" id="sHeroSubtext" value="${escA(hero.subtext || "")}" placeholder="e.g. Buy 2, Free Delivery" /></div>
+              <div class="form-group"><label>Shop Now Link / Category</label><select class="form-select" id="sHeroLink">
+                ${[["kurtis", "Kurtis"], ["tops", "Tops"], ["all-collections", "All Collection"], ["home", "Home"]].map(([v, l]) => `<option value="${v}" ${hero.shopNowLink === v ? "selected" : ""}>${l}</option>`).join("")}
+              </select></div>
+            </div>
+          </details>
+          <details class="section">
+            <summary>📢 Announcement &amp; Branding</summary>
+            <div class="section-body">
+              <div class="form-group"><label>Brand Name</label><input required class="form-input" id="sBrand" value="${escA(s.brandName)}" /></div>
+              <div class="form-group"><label>Top Banner (Offer Strip)</label><input class="form-input" id="sBanner" value="${escA(s.topBanner)}" /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Rack Subtitle</label><input class="form-input" id="sEyebrow" value="${escA(s.rackEyebrow)}" /></div>
+                <div class="form-group"><label>Rack Heading</label><input class="form-input" id="sHeading" value="${escA(s.rackHeading)}" /></div>
+              </div>
+              <div class="form-group"><label>Marquee Text (Scrolling Patti)</label><input class="form-input" id="sMarquee" value="${escA(s.marqueeText)}" /></div>
+              <div class="form-group"><label>About Us Text</label><textarea rows="3" class="form-textarea" id="sAbout">${escA(s.aboutText)}</textarea></div>
+            </div>
+          </details>
+          <details class="section">
+            <summary>📏 Size Chart (inches)</summary>
+            <div class="section-body" style="overflow-x:auto;">
+              <table class="size-chart-table">
+                <tr><th>Size</th><th>Bust</th><th>Waist</th><th>Hip</th><th>Length</th></tr>
+                ${SIZE_KEYS.map(sz => { const r = chartRow(sz); return `<tr><td><strong>${SIZE_LABELS[sz]}</strong></td>${["bust","waist","hip","length"].map(k => `<td><input type="number" min="0" step="0.5" id="sc_${sz}_${k}" value="${escA(r[k] ?? "")}" /></td>`).join("")}</tr>`; }).join("")}
+              </table>
+              <p style="font-size:12px; color:var(--muted); margin-top:8px;">Badha maap inches ma. Save karta j config.sizeChart ma save thase.</p>
+            </div>
+          </details>
+          <details class="section">
+            <summary>🚚 Shipping &amp; Payment</summary>
+            <div class="section-body">
+              <div class="grid-2">
+                <div class="form-group"><label>Prepaid UPI ID</label><input required class="form-input" id="sUpi" value="${escA(s.upiId)}" placeholder="yourname@upi" /></div>
+                <div class="form-group"><label>Delivery Days</label><input class="form-input" id="sDays" value="${escA(s.deliveryDays)}" /></div>
+              </div>
+              <div class="grid-2">
+                <div class="form-group"><label>Single Item Shipping (₹)</label><input type="number" min="0" class="form-input" id="sShip" value="${escA(s.singleItemShipping)}" /></div>
+                <div class="form-group"><label>Free Shipping Minimum Items</label><input type="number" min="1" class="form-input" id="sFreeMin" value="${escA(s.freeShippingMinItems)}" /></div>
+              </div>
+              <label class="check-row"><input type="checkbox" id="sCodEnabled" ${s.codEnabled ? "checked" : ""} /> Cash on Delivery (COD) Enable karo</label>
+              <div class="form-group"><label>COD Charge (₹, optional)</label><input type="number" min="0" class="form-input" id="sCodCharge" value="${escA(s.codCharge || 0)}" /></div>
+            </div>
+          </details>
+          <details class="section">
+            <summary>📜 Policies &amp; Social Links</summary>
+            <div class="section-body">
+              <div class="form-group"><label>Return &amp; Size Exchange Policy</label><textarea rows="3" class="form-textarea" id="sReturnPolicy" placeholder="Size exchange / return ni sharto...">${escA(s.returnPolicy || "")}</textarea></div>
+              <div class="form-group"><label>Shipping Policy</label><textarea rows="3" class="form-textarea" id="sShippingPolicy" placeholder="Delivery samay, charge, area...">${escA(s.shippingPolicy || "")}</textarea></div>
+              <div class="grid-2">
+                <div class="form-group"><label>WhatsApp Number (with 91)</label><input required class="form-input" id="sWhatsapp" value="${escA(s.whatsappNumber)}" placeholder="919876543210" /></div>
+                <div class="form-group"><label>Support Email</label><input class="form-input" id="sEmail" value="${escA(s.supportEmail)}" /></div>
+              </div>
+              <div class="form-group"><label>Support Timing</label><input class="form-input" id="sSupportTiming" value="${escA(s.supportTiming || "")}" placeholder="e.g. 10 AM – 8 PM" /></div>
+              <div class="grid-2">
+                <div class="form-group"><label>Instagram URL</label><input class="form-input" id="sInstagram" value="${escA(s.instagramUrl || "")}" placeholder="https://instagram.com/..." /></div>
+                <div class="form-group"><label>Facebook URL</label><input class="form-input" id="sFacebook" value="${escA(s.facebookUrl || "")}" placeholder="https://facebook.com/..." /></div>
+              </div>
+              <div class="form-group"><label>Change Admin Password (Optional, aa device mate)</label><input type="password" autocomplete="new-password" class="form-input" id="sNewPin" placeholder="Ochhama ochha 8 akshar" /></div>
+            </div>
+          </details>
+          <button type="submit" class="btn-primary" style="margin-bottom:16px;" ${state.savingLive ? 'disabled' : ''}>Save Online Store Settings &amp; Update Live</button>
+        </form>
+        <details class="section">
+          <summary>⭐ Customer Reviews (${(state.reviews || []).length})</summary>
+          <div class="section-body">${renderReviewsSection()}</div>
+        </details>
+        ${renderReelsCard()}
+        ${renderBackupCard()}
+        ${renderConnectCard()}`;
+    }
+
     function render() {
       const root = document.getElementById("adminRoot");
       const lockBtn = document.getElementById("lockBtn");
       if (lockBtn) lockBtn.style.display = state.unlocked ? "inline-flex" : "none";
-
       if (!state.unlocked) {
         root.innerHTML = `
           <div class="card" style="max-width:410px; margin:28px auto; text-align:center;">
@@ -1005,247 +1713,34 @@
               <input type="password" autocomplete="current-password" id="pinField" class="form-input" placeholder="••••" style="text-align:center; font-size:20px; letter-spacing:0.3em; margin-bottom:14px;" required />
               <button type="submit" class="btn-primary">Unlock Admin Panel</button>
             </form>
-          </div>
-        `;
+          </div>`;
         return;
       }
-
-      const editItem = state.editingId ? state.products.find(x => x.id === state.editingId) : null;
-      const catFilter = state.catFilter || 'all';
-      const catCount = c => state.products.filter(x => (x.category || 'kurtis') === c).length;
-      const visibleProducts = state.products
-        .filter(x => catFilter === 'all' || (x.category || 'kurtis') === catFilter)
-        .slice()
-        .sort((a, b) => ((a.category || 'kurtis') === (b.category || 'kurtis') ? 0 : ((a.category || 'kurtis') === 'kurtis' ? -1 : 1)));
-
+      const tabs = [
+        ["home", "🏠 Home"],
+        ["orders", "🧾 Orders (" + state.orders.length + ")"],
+        ["products", "👗 Products (" + state.products.length + ")"],
+        ["discounts", "🏷️ Discounts"],
+        ["store", "🌐 Online Store"]
+      ];
       root.innerHTML = `
-        <div class="status-box ${state.token ? 'connected' : ''}">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-            <div>
-              <strong>${state.token ? '● Live Sync Active (GitHub)' : '○ GitHub Token connect karo'}</strong>
-              <div style="font-size:12px; margin-top:2px;">${state.token ? 'Add / remove / edit / stock — badhu live site par save thay che.' : 'Token vagar live site update nahi thay. Live Sync tab ma setup karo.'}</div>
-            </div>
-            <button class="btn-sm" onclick="state.tab='connect'; render();">${state.token ? 'Sync Settings' : 'Setup Now →'}</button>
-          </div>
-        </div>
         ${state.loading ? '<div class="card" style="text-align:center; padding:14px; font-size:13px;">Live store thi data load thai rahyo che...</div>' : ''}
-
-        ${state.savingLive ? `<div class="card" style="text-align:center; padding:24px;"><strong style="font-size:15px;">Syncing changes to live website...</strong><div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Please wait 1–2 seconds</div></div>` : ''}
-
-        ${(() => { const low = state.products.filter(p => effectiveStock(p) <= 4); return low.length ? `<div class="low-stock-strip">⚠️ <strong>Ochho stock (${low.length} product):</strong> ${low.map(p => escA(p.shortName || p.name) + " — " + effectiveStock(p) + " pcs").join(" • ")}</div>` : ""; })()}
-
+        ${state.savingLive ? '<div class="card" style="text-align:center; padding:24px;"><strong style="font-size:15px;">Syncing changes to live website...</strong><div style="font-size:12.5px; color:var(--muted); margin-top:4px;">Please wait 1–2 seconds</div></div>' : ''}
         <div class="tabs">
-          <button class="tab-btn ${state.tab === 'products' ? 'active' : ''}" onclick="state.tab='products'; state.editingId=null; render();">Products &amp; Stocks (${state.products.length})</button>
-          <button class="tab-btn ${state.tab === 'add' ? 'active' : ''}" onclick="startAddProduct()">${editItem ? '✎ Edit Product' : '+ Add Product'}</button>
-          <button class="tab-btn ${state.tab === 'orders' ? 'active' : ''}" onclick="state.tab='orders'; render();">🧾 Orders (${state.orders.length})</button>
-          <button class="tab-btn ${state.tab === 'reels' ? 'active' : ''}" onclick="state.tab='reels'; render();">🎬 Reels (${state.reels.length})</button>
-          <button class="tab-btn ${state.tab === 'website' ? 'active' : ''}" onclick="state.tab='website'; render();">Edit Full Website</button>
-          <button class="tab-btn ${state.tab === 'connect' ? 'active' : ''}" onclick="state.tab='connect'; render();">⚡ Live Sync</button>
+          ${tabs.map(([t, label]) => `<button class="tab-btn ${state.tab === t ? 'active' : ''}" onclick="switchTab('${t}')">${label}</button>`).join("")}
         </div>
-
-        ${state.tab === 'products' ? `
-          <div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">
-              <button class="tab-btn ${catFilter === 'all' ? 'active' : ''}" onclick="state.catFilter='all'; render();">Badha (${state.products.length})</button>
-              <button class="tab-btn ${catFilter === 'kurtis' ? 'active' : ''}" onclick="state.catFilter='kurtis'; render();">👗 Kurtis (${catCount('kurtis')})</button>
-              <button class="tab-btn ${catFilter === 'tops' ? 'active' : ''}" onclick="state.catFilter='tops'; render();">👚 Ladies Tops (${catCount('tops')})</button>
-            </div>
-            ${visibleProducts.length === 0 ? `<div class="card" style="text-align:center; padding:24px;"><p style="color:var(--muted); margin-bottom:12px;">Aa category ma haji product nathi.</p><button class="btn-primary" onclick="startAddProduct()">+ Add Product</button></div>` : ''}
-            ${visibleProducts.map((p, vi) => {
-              const cat = p.category || 'kurtis';
-              const showHead = catFilter === 'all' && (vi === 0 || (visibleProducts[vi - 1].category || 'kurtis') !== cat);
-              const headHtml = showHead ? `<div style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:700; color:#630000; margin:${vi === 0 ? '0' : '18px'} 0 10px;">${cat === 'tops' ? '👚 Ladies Tops' : '👗 Kurtis'} <span style="font-size:13px; color:var(--muted); font-family:Inter,sans-serif;">(${catCount(cat)})</span></div>` : '';
-              const stk = effectiveStock(p);
-              const imgSrc = resolveAdminImgUrl(p.image);
-              return headHtml + `
-                <div class="prod-row">
-                  <img class="prod-thumb" src="${imgSrc}" onerror="handleAdminImgError(this, '${p.image}')" alt="${p.name}" />
-                  <div style="flex:1; min-width:0;">
-                    <div style="font-weight:700; font-size:14.5px; line-height:1.25;">${p.name}</div>
-                    <div style="font-size:12px; color:var(--muted); margin-top:2px;">₹${p.price} <span style="text-decoration:line-through;">₹${p.mrp}</span> • ${p.category === 'tops' ? 'Ladies Top' : 'Kurti'}</div>
-                    <label style="display:flex; align-items:center; gap:6px; margin-top:6px; font-size:12px; font-weight:600; cursor:pointer;"><input type="checkbox" ${p.featured === false ? '' : 'checked'} onchange="handleToggleFeatured('${p.id}')" /> 🏠 Home page rack ma batavo</label>
-                    <div style="display:flex; align-items:center; gap:6px; margin-top:8px; flex-wrap:wrap;">
-                      <span style="font-size:12px; font-weight:600;">Stock:</span>
-                      <button class="btn-sm" onclick="handleStockChange('${p.id}', ${stk - 1})">−</button>
-                      <input type="number" min="0" value="${stk}" onchange="handleStockChange('${p.id}', this.value)" style="width:58px; padding:4px 6px; border:1px solid var(--border); border-radius:7px; text-align:center; font-weight:700; font-size:13px;" />
-                      <button class="btn-sm" onclick="handleStockChange('${p.id}', ${stk + 1})">+</button>
-                      <span class="stock-badge ${stk <= 0 ? 'out' : (stk <= 4 ? 'low' : '')}">${stk <= 0 ? 'Out of Stock' : stk + ' pcs'}${stk > 0 && stk <= 4 ? ' ⚠️ Ochho' : ''}</span>
-                    </div>
-                    ${p.sizeStock ? `<div class="size-summary">Size stock: ${["S","M","L","XL","XXL"].map(k => { const v = Math.max(0, Number(p.sizeStock[k]) || 0); return v <= 4 ? `<span class="low-size">${k}: ${v} ⚠️</span>` : `${k}: ${v}`; }).join(" • ")}</div>` : ''}
-                  </div>
-                  <div style="display:flex; flex-direction:column; gap:6px; flex-shrink:0;">
-                    <button class="btn-sm" onclick="startEditProduct('${p.id}')">Edit</button>
-                    <button class="btn-sm danger" onclick="handleRemoveProduct('${p.id}')">Remove</button>
-                  </div>
-                </div>
-              `;
-            }).join("")}
-          </div>
-        ` : ''}
-
-        ${state.tab === 'add' ? `
-          <div class="card">
-            <h2 style="font-size:26px; margin-bottom:14px;">${editItem ? 'Edit Product' : 'Add New Product to Live Website'}</h2>
-            <form onsubmit="handleSaveProduct(event)">
-              <div class="form-group">
-                <label>🏠 Rack Image — home rack ma aa photo dekhase</label>
-                <input type="file" accept="image/*" class="form-input" onchange="handlePhoneImageSelect(this, 'rack')" />
-                <div style="display:flex; align-items:center; gap:12px; margin-top:8px;">
-                  <img id="pImgPreview" class="prod-thumb" src="${state.pendingImagePreview || resolveAdminImgUrl(editItem ? editItem.image : 'silk_wine.jpg')}" onerror="handleAdminImgError(this, '${editItem ? editItem.image : 'silk_wine.jpg'}')" />
-                  <div style="flex:1;">
-                    <label style="font-size:11px;">Image Filename or URL</label>
-                    <input required class="form-input" id="pImage" value="${editItem ? editItem.image : ''}" placeholder="e.g. silk_wine.jpg or pick photo" />
-                  </div>
-                </div>
-              </div>
-              <div class="form-group">
-                <label>🖼️ Product Images — main product na bija photo (8-10 sudhi, ek sathe select karo)</label>
-                <input type="file" accept="image/*" multiple class="form-input" onchange="handlePhoneImageSelect(this, 'gallery')" />
-                <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
-                  ${(state.pendingGallery || []).map((g, i) => `<span style="position:relative;"><img class="prod-thumb" src="${g}" /><button type="button" onclick="removeGalleryPhoto(${i})" style="position:absolute; top:-6px; right:-6px; background:#810100; color:#fff; border:none; border-radius:50%; width:20px; height:20px; cursor:pointer;">✕</button></span>`).join("")}
-                </div>
-                <div style="font-size:11px; color:#777; margin-top:4px;">${(state.pendingGallery || []).length}/10 photo select karya</div>
-              </div>
-              <div class="form-group"><label>Product Name *</label><input required class="form-input" id="pName" value="${editItem ? escA(editItem.name) : ''}" placeholder="e.g. Maroon Cotton Kurti Set" /></div>
-              <div class="grid-2">
-                <div class="form-group"><label>Category *</label><select class="form-select" id="pCategory"><option value="kurtis" ${(!editItem || editItem.category === 'kurtis') ? 'selected' : ''}>Kurtis</option><option value="tops" ${(editItem && editItem.category === 'tops') ? 'selected' : ''}>Ladies Tops</option></select></div>
-                <div class="form-group"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="pFeatured" ${(editItem && editItem.featured !== false) ? 'checked' : ''} /> 🏠 Home page na scrolling rack ma batavo</label></div>
-                <div class="form-group"><label>Total Stock (size stock nakho to total aapo-aap thase)</label><input required type="number" min="0" class="form-input" id="pStock" value="${editItem ? (editItem.stock ?? 10) : 10}" /></div>
-              </div>
-              <div class="form-group">
-                <label>Size Pramane Stock (S / M / L / XL / XXL) — khali rakho to total stock j vaprashe</label>
-                <div class="size-stock-grid">
-                  ${["S","M","L","XL","XXL"].map(k => `<div><label>${k}</label><input type="number" min="0" id="ss_${k}" value="${editItem && editItem.sizeStock ? (editItem.sizeStock[k] ?? '') : ''}" placeholder="—" /></div>`).join("")}
-                </div>
-              </div>
-              <div class="grid-2">
-                <div class="form-group"><label>Selling Price (₹) *</label><input required type="number" min="1" class="form-input" id="pPrice" value="${editItem ? editItem.price : ''}" placeholder="e.g. 799" /></div>
-                <div class="form-group"><label>MRP / Original Price (₹) *</label><input required type="number" min="1" class="form-input" id="pMrp" value="${editItem ? editItem.mrp : ''}" placeholder="e.g. 1299" /></div>
-              </div>
-              <div class="grid-2">
-                <div class="form-group"><label>Fabric</label><input class="form-input" id="pFabric" value="${editItem ? escA(editItem.fabric) : ''}" placeholder="e.g. Pure Cotton / Mul Chanderi" /></div>
-                <div class="form-group"><label>Set Includes</label><input class="form-input" id="pIncludes" value="${editItem ? escA(editItem.setIncludes) : ''}" placeholder="e.g. Kurti + Palazzo + Dupatta" /></div>
-              </div>
-              <div class="grid-2">
-                <div class="form-group"><label>Sizes (comma separated)</label><input class="form-input" id="pSizes" value="${editItem ? editItem.sizes.join(', ') : 'S (36), M (38), L (40), XL (42), XXL (44)'}" /></div>
-                <div class="form-group"><label>Colours (comma separated)</label><input class="form-input" id="pColors" value="${editItem ? editItem.colors.join(', ') : 'As Shown'}" /></div>
-              </div>
-              <div class="form-group"><label>Description</label><textarea rows="3" class="form-textarea" id="pDesc" placeholder="Product details...">${editItem ? escA(editItem.description) : ''}</textarea></div>
-              <div style="display:flex; gap:10px;">
-                <button type="submit" class="btn-primary" ${state.savingLive ? 'disabled' : ''}>${editItem ? 'Save & Update Live Website' : 'Add & Save to Live Website'}</button>
-                ${editItem ? `<button type="button" class="btn-sm" onclick="state.editingId=null; state.tab='products'; render();">Cancel</button>` : ''}
-              </div>
-            </form>
-          </div>
-        ` : ''}
-
+        ${state.tab === 'home' ? renderHomeTab() : ''}
         ${state.tab === 'orders' ? renderOrdersTab() : ''}
-
-        ${state.tab === 'reels' ? `
-          <div class="card">
-            <h2 style="font-size:26px; margin-bottom:6px;">Most Popular Reels</h2>
-            <p style="font-size:13px; color:var(--muted); margin-bottom:14px;">Home page na 3D reels ma video link nakho. <strong>YouTube Shorts / YouTube link</strong> ke <strong>seedhi .mp4 link</strong> chale che. Instagram / Facebook / Google Drive link chalti nathi.</p>
-            <form onsubmit="addReel(event)" style="display:grid; gap:10px; margin-bottom:18px;">
-              <input required class="form-input" id="rlLink" placeholder="https://youtube.com/shorts/...  ke  https://.../video.mp4" />
-              <select class="form-select" id="rlProduct"><option value="">Aa reel jode product select karo * (tap karta e product khulse)</option>${state.products.map(p => `<option value="${escA(p.id)}">${escA(p.shortName || p.name)}</option>`).join('')}</select>
-              <input class="form-input" id="rlTitle" placeholder="Title (optional)" />
-              <input class="form-input" id="rlViews" placeholder="Views, jem ke 12K (fakt sachcha aankda j lakho, optional)" />
-              <button type="submit" class="btn-primary">+ Reel Add Karo</button>
-            </form>
-            ${state.reels.length === 0 ? '<p style="font-size:13px; color:var(--muted);">Haji koi reel nathi. Reel add karo tya sudhi home page par reels section dekhase nahi.</p>' : state.reels.map((r, i) => `
-              <div style="display:flex; gap:8px; align-items:center; padding:10px 0; border-top:1px solid var(--border, #eee); flex-wrap:wrap;">
-                <strong style="min-width:22px;">${i + 1}</strong>
-                <span class="btn-sm" style="pointer-events:none;">${r.youtube ? 'YouTube' : 'MP4'}</span>
-                <div style="flex:1; min-width:140px; font-size:12.5px; word-break:break-all;">${escA(r.youtube || r.video)}${r.title ? `<div style="color:var(--muted);">${escA(r.title)}</div>` : ''}</div>
-                <button class="btn-sm" ${i === 0 ? 'disabled' : ''} onclick="moveReel(${i}, -1)">↑</button>
-                <button class="btn-sm" ${i === state.reels.length - 1 ? 'disabled' : ''} onclick="moveReel(${i}, 1)">↓</button>
-                <button class="btn-sm danger" onclick="removeReel(${i})">Remove</button>
-              </div>`).join('')}
-          </div>
-        ` : ''}
-
-        ${state.tab === 'website' ? `
-          <div class="card">
-            <h2 style="font-size:26px; margin-bottom:14px;">Edit Full Website Content &amp; Settings</h2>
-            <form onsubmit="handleSaveWebsiteSettings(event)">
-              <div class="form-group"><label>Brand Name</label><input required class="form-input" id="sBrand" value="${state.settings.brandName}" /></div>
-              <div class="form-group"><label>Offer / Banner (Top Offer Strip)</label><input class="form-input" id="sBanner" value="${state.settings.topBanner}" /></div>
-              <div class="grid-2">
-                <div class="form-group"><label>Rack Subtitle</label><input class="form-input" id="sEyebrow" value="${state.settings.rackEyebrow}" /></div>
-                <div class="form-group"><label>Rack Main Heading</label><input class="form-input" id="sHeading" value="${state.settings.rackHeading}" /></div>
-              </div>
-              <div class="form-group"><label>Scrolling Patti Text</label><input class="form-input" id="sMarquee" value="${state.settings.marqueeText}" /></div>
-              <div class="grid-2">
-                <div class="form-group"><label>WhatsApp Order Number (with 91)</label><input required class="form-input" id="sWhatsapp" value="${state.settings.whatsappNumber}" placeholder="919876543210" /></div>
-                <div class="form-group"><label>Prepaid UPI ID</label><input required class="form-input" id="sUpi" value="${state.settings.upiId}" placeholder="yourname@upi" /></div>
-              </div>
-              <div class="grid-2">
-                <div class="form-group"><label>Support Email</label><input class="form-input" id="sEmail" value="${state.settings.supportEmail}" /></div>
-                <div class="form-group"><label>Delivery Days</label><input class="form-input" id="sDays" value="${state.settings.deliveryDays}" /></div>
-              </div>
-              <div class="grid-2">
-                <div class="form-group"><label>Single Item Delivery Charge (₹)</label><input type="number" min="0" class="form-input" id="sShip" value="${state.settings.singleItemShipping}" /></div>
-                <div class="form-group"><label>Free Delivery Minimum Items</label><input type="number" min="1" class="form-input" id="sFreeMin" value="${state.settings.freeShippingMinItems}" /></div>
-              </div>
-              <div class="form-group"><label>About Us Story</label><textarea rows="3" class="form-textarea" id="sAbout">${state.settings.aboutText}</textarea></div>
-              <div class="form-group"><label>Change Admin Password (Optional, aa device mate)</label><input type="password" autocomplete="new-password" class="form-input" id="sNewPin" placeholder="Ochhama ochha 8 akshar" /></div>
-              <button type="submit" class="btn-primary" ${state.savingLive ? 'disabled' : ''}>Save &amp; Update Live Website</button>
-            </form>
-          </div>
-          <div class="card">
-            <h2 style="font-size:26px; margin-bottom:6px;">Discount Code</h2>
-            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Customer checkout ma code nakhse etle etla % discount malse. Jem ke FIRST10 = 10% off.</p>
-            <form onsubmit="addDiscountCode(event)" style="display:grid; gap:10px; margin-bottom:8px;">
-              <div class="grid-2">
-                <div class="form-group" style="margin-bottom:0;"><label>Code</label><input required class="form-input" id="dCode" placeholder="e.g. FIRST10" style="text-transform:uppercase;" /></div>
-                <div class="form-group" style="margin-bottom:0;"><label>Discount %</label><input required type="number" min="1" max="90" class="form-input" id="dPercent" placeholder="e.g. 10" /></div>
-              </div>
-              <button type="submit" class="btn-primary">+ Discount Code Add Karo</button>
-            </form>
-            ${(state.settings.discountCodes || []).length === 0 ? '<p style="font-size:13px; color:var(--muted);">Haji koi discount code nathi.</p>' : (state.settings.discountCodes || []).map(c => `
-              <div class="code-row"><span class="code-pill">${escA(c.code)}</span><strong>${Number(c.percent) || 0}% OFF</strong><span style="flex:1;"></span><button class="btn-sm danger" onclick="removeDiscountCode('${escA(c.code)}')">Remove</button></div>`).join("")}
-          </div>
-          <div class="card">
-            <h2 style="font-size:26px; margin-bottom:6px;">Backup / Restore</h2>
-            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">Badha product, reels ane setting (discount code sathe) ni ek copy download kari rakho. Kai bagde to ej file paachhi mukine badhu paachhu aavi jashe.</p>
-            <div style="display:grid; gap:10px;">
-              <button type="button" class="btn-primary" onclick="downloadBackup()">⬇ Backup Download Karo</button>
-              <div class="form-group" style="margin-bottom:0;"><label>Backup file paachhi muko (Restore)</label><input type="file" accept=".json,application/json" class="form-input" onchange="restoreBackup(this)" /></div>
-            </div>
-          </div>
-        ` : ''}
-
-        ${state.tab === 'connect' ? `
-          <div class="card">
-            <h2 style="font-size:26px; margin-bottom:6px;">Live Sync Setup (ek j vaar)</h2>
-            <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
-              Admin panel tamari GitHub repo ma <strong>store-data.json</strong> ane photos save kare che, etle badha device ma ane live site par same data dekhase.
-            </p>
-            <ol style="font-size:12.5px; color:var(--muted); padding-left:18px; margin-bottom:10px; line-height:1.75;">
-              <li>GitHub ma jao: <strong>Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token</strong>.</li>
-              <li>Repository access: <strong>Only select repositories → Maachamundcreation.github.io</strong>.</li>
-              <li>Permissions → Repository permissions → <strong>Contents: Read and write</strong>. Expiry: 1 year.</li>
-              <li>Generate karo ane token (github_pat_...) niche paste karo.</li>
-            </ol>
-            <form onsubmit="saveCloudSyncConfig(event)">
-              <div class="form-group">
-                <label>GitHub Token *</label>
-                <input required type="password" autocomplete="off" class="form-input" id="cloudUrlInput" value="" placeholder="${state.token ? 'Token connected chhe — badalvo hoy to navo paste karo' : 'github_pat_...'}" />
-              </div>
-              <div style="display:flex; gap:10px; flex-wrap:wrap;">
-                <button type="submit" class="btn-primary">Save &amp; Connect</button>
-                ${state.token ? '<button type="button" class="btn-sm danger" onclick="disconnectToken()">Disconnect</button>' : ''}
-              </div>
-            </form>
-            <p style="font-size:11.5px; color:var(--muted); margin-top:10px;">Token fakt tamara browser ma save thay che. Biji vaar navu device vaparo to token farithi nakhvo padse.</p>
-          </div>
-        ` : ''}
+        ${state.tab === 'products' ? renderProductsTab() : ''}
+        ${state.tab === 'discounts' ? renderDiscountsTab() : ''}
+        ${state.tab === 'store' ? renderStoreTab() : ''}
       `;
     }
 
     render();
     preloadPinHash();
     if (state.unlocked) syncFromLiveStore(true);
+
   </script>
 </body>
 </html>

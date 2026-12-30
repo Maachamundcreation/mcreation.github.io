@@ -156,7 +156,8 @@ if (typeof window.render !== "function") window.render = function () {};
       }
       if (Array.isArray(data.reels)) REELS = data.reels;
       if (Array.isArray(data.products)) {
-        PRODUCTS = data.products;
+        /* Draft product website par hidden rese (admin ma j dekhase). Status na hoy to active. */
+        PRODUCTS = data.products.filter(p => !p || p.status !== "draft");
         state.activeRackIndex = 0;
         if (PRODUCTS.length > 0 && !PRODUCTS.some(p => p.id === state.selectedProductId)) state.selectedProductId = PRODUCTS[0].id;
       }
