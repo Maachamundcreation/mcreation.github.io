@@ -11,6 +11,7 @@
       const rpos = rackItems().findIndex(x => x.id === PRODUCTS[state.bigModalIndex].id);
       if (rpos >= 0) state.activeRackIndex = rpos;
       state.bigModalZoomed = false;
+      state.bigPhotoIdx = 0;
       const p = PRODUCTS[state.bigModalIndex];
       state.bigModalSize = p.sizes[1] || p.sizes[0];
       const activeEl = document.getElementById(`rack-slot-${state.activeRackIndex}`);
@@ -18,10 +19,26 @@
       updateSpotlightOnly();
       renderBigModal();
       document.getElementById("bigProductOverlay").classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+    function bigPhotoGo(dir) {
+      const p = PRODUCTS[state.bigModalIndex]; if (!p) return;
+      const photos = [p.image, ...(p.images || [])];
+      state.bigPhotoIdx = ((state.bigPhotoIdx || 0) + dir + photos.length) % photos.length;
+      const img = document.querySelector("#bigZoomStage img");
+      if (img) img.src = resolveRealImageSrc(photos[state.bigPhotoIdx]);
+    }
+    function bigPhotoSet(i) {
+      const p = PRODUCTS[state.bigModalIndex]; if (!p) return;
+      const photos = [p.image, ...(p.images || [])];
+      state.bigPhotoIdx = i;
+      const img = document.querySelector("#bigZoomStage img");
+      if (img) img.src = resolveRealImageSrc(photos[i]);
     }
 
     function closeBigModal() {
       document.getElementById("bigProductOverlay").classList.remove("open");
+      document.body.style.overflow = "";
       state.bigModalZoomed = false;
     }
 
@@ -48,12 +65,12 @@
         </div>
 
         <div id="bigZoomStage" class="zoom-stage ${state.bigModalZoomed ? 'zoomed' : ''}">
-          <button class="zoom-nav-btn prev" onclick="event.stopPropagation(); openBigModal(${state.bigModalIndex - 1})" aria-label="Previous">‹</button>
+          <button class="zoom-nav-btn prev" onclick="event.stopPropagation(); bigPhotoGo(-1)" aria-label="Previous">‹</button>
           <img src="${imgSrc}" onerror="handleImgError(this, '${p.image}')" alt="${escapeHtml(p.name)}" onclick="toggleBigZoom()" />
-          <button class="zoom-nav-btn next" onclick="event.stopPropagation(); openBigModal(${state.bigModalIndex + 1})" aria-label="Next">›</button>
+          <button class="zoom-nav-btn next" onclick="event.stopPropagation(); bigPhotoGo(1)" aria-label="Next">›</button>
           <span id="bigZoomHint" class="zoom-pill-hint">${state.bigModalZoomed ? 'Tap to Reset' : 'Tap Image to Zoom'}</span>
         </div>
-        ${(p.images && p.images.length) ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;">${[p.image, ...p.images].map(g => `<img src="${resolveRealImageSrc(g)}" onerror="handleImgError(this, '${g}')" onclick="document.querySelector('#bigZoomStage img').src=this.src" style="width:58px; height:76px; object-fit:cover; border-radius:10px; cursor:pointer; border:1px solid var(--border);" />`).join("")}</div>` : ""}
+        ${(p.images && p.images.length) ? `<div style="display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px;">${[p.image, ...p.images].map((g, gi) => `<img src="${resolveRealImageSrc(g)}" onerror="handleImgError(this, '${g}')" onclick="bigPhotoSet(${gi})" style="width:58px; height:76px; object-fit:cover; border-radius:10px; cursor:pointer; border:1px solid var(--border);" />`).join("")}</div>` : ""}
 
         <h3 style="font-size:23px; font-weight:700; line-height:1.2;">${escapeHtml(p.name)}</h3>
         <div style="display:flex; align-items:center; gap:8px; margin:4px 0 10px; flex-wrap:wrap;">
