@@ -42,10 +42,11 @@
       setTimeout(() => t.classList.remove("show"), 2400);
     }
 
+    function siteBase() { return location.pathname.includes("/mcreation.github.io/") ? "/mcreation.github.io" : ""; }
     function navigate(route, param) {
-      const target = "#/" + route + (route === "product" && param ? "/" + encodeURIComponent(param) : "");
-      if (location.hash === target) { applyRoute(route, param); }
-      else location.hash = target; // hashchange handler render karshe, back button pan chalshe
+      const target = siteBase() + "/" + route + (route === "product" && param ? "/" + encodeURIComponent(param) : "");
+      if (location.pathname !== target) history.pushState({}, "", target);
+      applyRoute(route, param);
     }
 
     function applyRoute(route, param) {
@@ -64,7 +65,13 @@
     }
 
     function routeFromHash() {
-      const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+      // juni # vali link aave to # kadhi nakho
+      if (location.hash.startsWith("#/")) {
+        history.replaceState({}, "", siteBase() + location.hash.slice(1));
+      }
+      let path = location.pathname;
+      if (siteBase() && path.startsWith(siteBase())) path = path.slice(siteBase().length);
+      const parts = path.split("/").filter(Boolean);
       applyRoute(parts[0] || "home", parts[1] ? decodeURIComponent(parts[1]) : undefined);
     }
 

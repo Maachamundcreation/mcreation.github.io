@@ -25,6 +25,6 @@
     }
 
 applyStoreBranding();
-window.addEventListener("hashchange", routeFromHash);
+window.addEventListener("popstate", routeFromHash);
 routeFromHash();
 loadLiveStoreData();
