@@ -149,6 +149,7 @@
             </div>
           </div>
 
+          <div class="hero-shopnow"><button class="cta-accent" onclick="navigate('collections')">Shop Now</button></div>
           <div id="spotlightContainer">${activeProduct ? buildSpotlightHTML(activeProduct, state.activeRackIndex) : ''}</div>
 
           <div class="marquee-bar">
@@ -160,6 +161,16 @@
         </section>
 
         <div class="container">
+
+          <div class="section-head premium-head"><div><div class="rack-eyebrow">Find Your Style</div><h2>Shop by Category</h2></div></div>
+          <div class="cat-grid">
+            <button class="cat-card" onclick="shopPreset('occasion','daily')"><strong>Daily Wear</strong><span>Roz mate soft ane comfortable</span></button>
+            <button class="cat-card" onclick="shopPreset('occasion','office')"><strong>Office Wear</strong><span>Smart ane neat look</span></button>
+            <button class="cat-card" onclick="navigate('kurtis')"><strong>Long Kurtis</strong><span>Kurta sets collection</span></button>
+            <button class="cat-card" onclick="navigate('tops')"><strong>Short Tops</strong><span>Women tops collection</span></button>
+            <button class="cat-card" onclick="navigate('tops')"><strong>Tunics</strong><span>Halka ane stylish tops</span></button>
+          </div>
+
           <div class="section-head"><h2>Reels</h2></div>
           ${renderReels()}
 
@@ -171,6 +182,35 @@
             <button class="link-subtle" onclick="navigate('collections')">View All →</button>
           </div>
           <div class="product-grid">${PRODUCTS.map(renderProductCard).join("")}</div>
+
+
+          <div class="section-head premium-head">
+            <div><div class="rack-eyebrow">Just Landed</div><h2>New Arrivals</h2></div>
+            <button class="link-subtle" onclick="navigate('new-arrivals')">View All →</button>
+          </div>
+          <div class="product-grid">${[...PRODUCTS].reverse().slice(0, 4).map(renderProductCard).join("")}</div>
+
+          <div class="section-head premium-head"><div><div class="rack-eyebrow">Quick Shop</div><h2>Shop by Budget / Fabric</h2></div></div>
+          <div class="shortcut-row">
+            <button class="shortcut-chip" onclick="shopPreset('price','u499')">Under ₹499</button>
+            <button class="shortcut-chip" onclick="shopPreset('price','u999')">Under ₹999</button>
+            <button class="shortcut-chip" onclick="shopPreset('fabric','Cotton')">Cotton</button>
+            <button class="shortcut-chip" onclick="shopPreset('fabric','Rayon')">Rayon</button>
+            <button class="shortcut-chip" onclick="shopPreset('fabric','Georgette')">Georgette</button>
+          </div>
+
+          <div class="trust-bar">
+            <span>✓ Cash on Delivery Available</span>
+            <span>✓ Easy Size Exchange</span>
+            <span>✓ Prepaid UPI (GPay / PhonePe / Paytm)</span>
+            <span>✓ Buy 2, Free Delivery</span>
+          </div>
+
+          <section class="reviews-sec">
+            <div class="rack-eyebrow">Customer Love</div>
+            <h2>Customer Reviews</h2>
+            <p>Customer reviews coming soon — tamaro order male pachhi tamaro abhipray WhatsApp par moklo, ahi mukisu.</p>
+          </section>
 
           <section class="how-order">
             <div class="rack-eyebrow">Simple &amp; Safe</div>
