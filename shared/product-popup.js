@@ -19,7 +19,7 @@
       updateSpotlightOnly();
       renderBigModal();
       document.getElementById("bigProductOverlay").classList.add("open");
-      document.body.style.overflow = "hidden";
+      lockPageScroll();
     }
     function bigPhotoGo(dir) {
       const p = PRODUCTS[state.bigModalIndex]; if (!p) return;
@@ -36,9 +36,25 @@
       if (img) img.src = resolveRealImageSrc(photos[i]);
     }
 
+    /* Popup khulo hoy tyare pachhad nu page scroll na thay (phone par overflow:hidden puratu nathi) */
+    let _bigScrollY = 0;
+    function lockPageScroll() {
+      if (document.body.classList.contains("ch-lock")) return;
+      _bigScrollY = window.scrollY;
+      document.body.style.top = -_bigScrollY + "px";
+      document.documentElement.classList.add("ch-lock");
+      document.body.classList.add("ch-lock");
+      document.getElementById("bigProductSheet").style.overscrollBehavior = "contain";
+    }
+
     function closeBigModal() {
-      document.getElementById("bigProductOverlay").classList.remove("open");
-      document.body.style.overflow = "";
+      const ov = document.getElementById("bigProductOverlay");
+      if (!ov.classList.contains("open")) return;
+      ov.classList.remove("open");
+      document.documentElement.classList.remove("ch-lock");
+      document.body.classList.remove("ch-lock");
+      document.body.style.top = "";
+      window.scrollTo({ top: _bigScrollY, behavior: "instant" });
       state.bigModalZoomed = false;
     }
 

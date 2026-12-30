@@ -56,7 +56,8 @@
         const p = PRODUCTS.find(x => x.id === param) || PRODUCTS[0];
         if (p) { state.selectedSize = p.sizes[1] || p.sizes[0]; state.selectedColor = p.colors[0]; }
       }
-      document.getElementById("cartOverlay")?.classList.remove("open");
+      closeBigModal();
+      closeCartDrawer();
       toggleMenu(false);
       window.scrollTo({ top: 0, behavior: "smooth" });
       render();
