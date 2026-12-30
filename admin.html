@@ -1106,7 +1106,7 @@
                 </div>
                 <div style="font-size:11px; color:#777; margin-top:4px;">${(state.pendingGallery || []).length}/10 photo select karya</div>
               </div>
-              <div class="form-group"><label>Product Name *</label><input required class="form-input" id="pName" value="${editItem ? editItem.name : ''}" placeholder="e.g. Maroon Cotton Kurti Set" /></div>
+              <div class="form-group"><label>Product Name *</label><input required class="form-input" id="pName" value="${editItem ? escA(editItem.name) : ''}" placeholder="e.g. Maroon Cotton Kurti Set" /></div>
               <div class="grid-2">
                 <div class="form-group"><label>Category *</label><select class="form-select" id="pCategory"><option value="kurtis" ${(!editItem || editItem.category === 'kurtis') ? 'selected' : ''}>Kurtis</option><option value="tops" ${(editItem && editItem.category === 'tops') ? 'selected' : ''}>Ladies Tops</option></select></div>
                 <div class="form-group"><label style="display:flex; align-items:center; gap:8px; cursor:pointer;"><input type="checkbox" id="pFeatured" ${(editItem && editItem.featured !== false) ? 'checked' : ''} /> 🏠 Home page na scrolling rack ma batavo</label></div>
@@ -1123,14 +1123,14 @@
                 <div class="form-group"><label>MRP / Original Price (₹) *</label><input required type="number" min="1" class="form-input" id="pMrp" value="${editItem ? editItem.mrp : ''}" placeholder="e.g. 1299" /></div>
               </div>
               <div class="grid-2">
-                <div class="form-group"><label>Fabric</label><input class="form-input" id="pFabric" value="${editItem ? editItem.fabric : ''}" placeholder="e.g. Pure Cotton / Mul Chanderi" /></div>
-                <div class="form-group"><label>Set Includes</label><input class="form-input" id="pIncludes" value="${editItem ? editItem.setIncludes : ''}" placeholder="e.g. Kurti + Palazzo + Dupatta" /></div>
+                <div class="form-group"><label>Fabric</label><input class="form-input" id="pFabric" value="${editItem ? escA(editItem.fabric) : ''}" placeholder="e.g. Pure Cotton / Mul Chanderi" /></div>
+                <div class="form-group"><label>Set Includes</label><input class="form-input" id="pIncludes" value="${editItem ? escA(editItem.setIncludes) : ''}" placeholder="e.g. Kurti + Palazzo + Dupatta" /></div>
               </div>
               <div class="grid-2">
                 <div class="form-group"><label>Sizes (comma separated)</label><input class="form-input" id="pSizes" value="${editItem ? editItem.sizes.join(', ') : 'S (36), M (38), L (40), XL (42), XXL (44)'}" /></div>
                 <div class="form-group"><label>Colours (comma separated)</label><input class="form-input" id="pColors" value="${editItem ? editItem.colors.join(', ') : 'As Shown'}" /></div>
               </div>
-              <div class="form-group"><label>Description</label><textarea rows="3" class="form-textarea" id="pDesc" placeholder="Product details...">${editItem ? editItem.description : ''}</textarea></div>
+              <div class="form-group"><label>Description</label><textarea rows="3" class="form-textarea" id="pDesc" placeholder="Product details...">${editItem ? escA(editItem.description) : ''}</textarea></div>
               <div style="display:flex; gap:10px;">
                 <button type="submit" class="btn-primary" ${state.savingLive ? 'disabled' : ''}>${editItem ? 'Save & Update Live Website' : 'Add & Save to Live Website'}</button>
                 ${editItem ? `<button type="button" class="btn-sm" onclick="state.editingId=null; state.tab='products'; render();">Cancel</button>` : ''}

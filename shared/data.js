@@ -160,8 +160,21 @@ if (typeof window.render !== "function") window.render = function () {};
         state.activeRackIndex = 0;
         if (PRODUCTS.length > 0 && !PRODUCTS.some(p => p.id === state.selectedProductId)) state.selectedProductId = PRODUCTS[0].id;
       }
+      if (Array.isArray(data.products)) syncCartWithStore();
       applyStoreBranding();
       render();
+    }
+
+    /* Juna cart ma navo bhav lagu karo ane kadhi nakheli product hatavo */
+    function syncCartWithStore() {
+      state.cart = state.cart.filter(item => {
+        const p = PRODUCTS.find(x => x.id === item.productId);
+        if (!p) return false;
+        item.price = p.price; item.name = p.name; item.image = p.image;
+        return true;
+      });
+      state.wishlist = state.wishlist.filter(id => PRODUCTS.some(p => p.id === id));
+      saveState();
     }
 
     async function loadLiveStoreData() {

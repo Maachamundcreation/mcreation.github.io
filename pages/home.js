@@ -57,7 +57,9 @@
     function rackBuyNow(productId) {
       const p = PRODUCTS.find(x => x.id === productId);
       if (!p) return;
+      const before = state.cart.reduce((s, i) => s + i.qty, 0);
       addToCart(productId, rackSelectedSize(p));
+      if (state.cart.reduce((s, i) => s + i.qty, 0) > before) { closeCartDrawer(); navigate('checkout'); }
     }
 
     function buildSpotlightHTML(p, idx, noAnim) {
@@ -309,7 +311,7 @@
     function reelYSound(c, on) { const f = c.querySelector(".rl-yt"); if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify({ event: "command", func: on ? "unMute" : "mute", args: [] }), "*"); }
 
     function reelItems() {
-      return REELS.map((r, i) => ({ ...r, i, p: PRODUCTS.find(x => x.id === r.product) || PRODUCTS[i % PRODUCTS.length] || {} }));
+      return REELS.map((r, i) => ({ ...r, i, p: PRODUCTS.find(x => x.id === r.product) || {} }));
     }
     function reelPos(i, n) { const h = Math.floor(n / 2); return ((i - _rl.i + n + h) % n) - h; }
     function reelCardCss(d) {
